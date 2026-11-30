@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparklePro Cleaning Co. — Instant Quote Estimator (Demo)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card2: #1c2330;
+    --line: #2a3342;
+    --text: #e8edf3;
+    --muted: #9aa7b5;
+    --accent: #2dd4bf;
+    --accent-dark: #0f766e;
+    --warn-bg: #3a2f10;
+    --warn-line: #8a6d1a;
+    --warn-text: #f5d67a;
+    --error: #f87171;
+    --ok: #4ade80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    padding: 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header h1 { font-size: 28px; letter-spacing: 0.3px; }
+  header h1 .spark { color: var(--accent); }
+  header p { color: var(--muted); margin-top: 4px; font-size: 15px; }
+  .disclaimer {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: var(--warn-text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    text-align: center;
+    margin: 14px 0 18px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .card h2 { font-size: 17px; margin-bottom: 12px; color: var(--accent); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+  label:first-of-type { margin-top: 0; }
+  input[type="number"], select {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  input[type="number"]:focus, select:focus { outline: 2px solid var(--accent-dark); border-color: var(--accent-dark); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .addons { margin-top: 6px; }
+  .addon {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 12px; margin-bottom: 8px;
+    font-size: 14.5px; cursor: pointer;
+  }
+  .addon input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
+  .addon .price { margin-left: auto; color: var(--muted); font-size: 13.5px; }
+  .error { color: var(--error); font-size: 13.5px; min-height: 20px; margin-top: 8px; }
+  .breakdown { font-size: 14.5px; }
+  .breakdown .line {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 7px 0; border-bottom: 1px dashed var(--line);
+  }
+  .breakdown .line span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .breakdown .subtotal { font-weight: 600; }
+  .breakdown .discount span:last-child { color: var(--ok); }
+  .total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--accent-dark);
+  }
+  .total .t-label { font-size: 15px; color: var(--muted); }
+  .total .t-value { font-size: 34px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .per { text-align: right; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 14.5px; padding: 6px 0; }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 8px; }
+  .settings-grid label { margin: 0 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pass { color: var(--ok); font-weight: 600; }
+  .fail { color: var(--error); font-weight: 600; }
+  button {
+    background: var(--accent-dark); color: #fff; border: none;
+    border-radius: 8px; padding: 10px 16px; font-size: 14.5px; cursor: pointer; margin-top: 12px;
+  }
+  button:hover { background: var(--accent); color: #06251f; }
+  .test-summary { margin-top: 10px; font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 20px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="spark">SparklePro</span> Cleaning Co.</h1>
+    <p>Instant quote estimator. Answer a few questions, see your price right away.</p>
+  </header>
+
+  <div class="disclaimer"><strong>Demonstration only.</strong> SparklePro Cleaning Co. is a fictional business created to showcase this estimator. The prices are sample prices and this is not a real quote or an offer of service.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Your home</h2>
+      <label for="sqft">Home size (square feet)</label>
+      <input type="number" id="sqft" min="100" max="20000" step="50" value="1200" inputmode="numeric">
+
+      <div class="row2">
+        <div>
+          <label for="bedrooms">Bedrooms</label>
+          <select id="bedrooms">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6+</option>
+          </select>
+        </div>
+        <div>
+          <label for="bathrooms">Bathrooms</label>
+          <select id="bathrooms">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5+</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="type">Type of clean</label>
+      <select id="type">
+        <option value="standard" selected>Standard clean</option>
+        <option value="deep">Deep clean (1.5x)</option>
+        <option value="moveout">Move in / move out (1.8x)</option>
+      </select>
+
+      <label>Add on services</label>
+      <div class="addons">
+        <label class="addon"><input type="checkbox" class="addon-box" value="fridge"> Inside the fridge <span class="price" data-price-for="fridge"></span></label>
+        <label class="addon"><input type="checkbox" class="addon-box" value="oven"> Inside the oven <span class="price" data-price-for="oven"></span></label>
+        <label class="addon"><input type="checkbox" class="addon-box" value="windows"> Interior windows <span class="price" data-price-for="windows"></span></label>
+        <label class="addon"><input type="checkbox" class="addon-box" value="laundry"> Laundry wash and fold <span class="price" data-price-for="laundry"></span></label>
+      </div>
+
+      <label for="frequency">How often?</label>
+      <select id="frequency">
+        <option value="once" selected>One time</option>
+        <option value="monthly">Monthly (save 10%)</option>
+        <option value="biweekly">Every 2 weeks (save 15%)</option>
+        <option value="weekly">Weekly (save 20%)</option>
+      </select>
+
+      <div class="error" id="error"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your estimate</h2>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="total"><span class="t-label">Estimated total</span><span class="t-value" id="total">$0</span></div>
+      <div class="per" id="perNote"></div>
+
+      <details>
+        <summary>Sample pricing settings (editable)</summary>
+        <div class="settings-grid">
+          <div><label for="rate">Base rate per sq ft ($)</label><input type="number" id="rate" step="0.01" min="0.01" value="0.12"></div>
+          <div><label for="minCharge">Minimum charge ($)</label><input type="number" id="minCharge" step="1" min="0" value="89"></div>
+          <div><label for="bedCharge">Per bedroom ($)</label><input type="number" id="bedCharge" step="1" min="0" value="10"></div>
+          <div><label for="bathCharge">Per bathroom ($)</label><input type="number" id="bathCharge" step="1" min="0" value="15"></div>
+          <div><label for="priceFridge">Fridge add on ($)</label><input type="number" id="priceFridge" step="1" min="0" value="35"></div>
+          <div><label for="priceOven">Oven add on ($)</label><input type="number" id="priceOven" step="1" min="0" value="30"></div>
+          <div><label for="priceWindows">Windows add on ($)</label><input type="number" id="priceWindows" step="1" min="0" value="45"></div>
+          <div><label for="priceLaundry">Laundry add on ($)</label><input type="number" id="priceLaundry" step="1" min="0" value="25"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Test cases</h2>
+    <p style="color:var(--muted); font-size:14px;">Ten documented cases with expected totals at the sample prices above. Run them to verify the math on this page right now.</p>
+    <table>
+      <thead><tr><th>#</th><th>Case</th><th class="num">Expected</th><th class="num">Result</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+    <button id="runTests" type="button">Run test cases</button>
+    <div class="test-summary" id="testSummary"></div>
+  </div>
+
+  <footer>Built as a portfolio demonstration. Fictional business, sample pricing, no real service is offered or booked here.</footer>
+</div>
+
+<script>
+"use strict";
+
+// ---------- Pricing model ----------
+// All money math for the estimator lives in computeQuote so the test
+// cases at the bottom exercise exactly the code the visitor uses.
+var TYPE_MULTIPLIERS = { standard: 1.0, deep: 1.5, moveout: 1.8 };
+var TYPE_LABELS = { standard: "Standard clean", deep: "Deep clean", moveout: "Move in / move out" };
+var FREQ_DISCOUNTS = { once: 0, monthly: 0.10, biweekly: 0.15, weekly: 0.20 };
+var FREQ_LABELS = { once: "One time", monthly: "Monthly, 10% off", biweekly: "Every 2 weeks, 15% off", weekly: "Weekly, 20% off" };
+var ADDON_LABELS = { fridge: "Inside the fridge", oven: "Inside the oven", windows: "Interior windows", laundry: "Laundry wash and fold" };
+
+function defaultPricing() {
+  return {
+    ratePerSqft: 0.12,
+    minCharge: 89,
+    bedCharge: 10,
+    bathCharge: 15,
+    addonPrices: { fridge: 35, oven: 30, windows: 45, laundry: 25 }
+  };
+}
+
+// input: { sqft, bedrooms, bathrooms, type, addons: [keys], frequency }
+// Returns an itemized quote. Throws Error with a visitor-safe message
+// when the input is not usable.
+function computeQuote(input, pricing) {
+  var sqft = Number(input.sqft);
+  if (!isFinite(sqft) || sqft < 100 || sqft > 20000) {
+    throw new Error("Enter a home size between 100 and 20,000 square feet.");
+  }
+  var bedrooms = Number(input.bedrooms);
+  var bathrooms = Number(input.bathrooms);
+  if (!isFinite(bedrooms) || bedrooms < 0 || bedrooms > 6) throw new Error("Choose the number of bedrooms.");
+  if (!isFinite(bathrooms) || bathrooms < 1 || bathrooms > 5) throw new Error("Choose the number of bathrooms.");
+  var multiplier = TYPE_MULTIPLIERS[input.type];
+  if (multiplier === undefined) throw new Error("Choose a type of clean.");
+  var discount = FREQ_DISCOUNTS[input.frequency];
+  if (discount === undefined) throw new Error("Choose how often you want cleaning.");
+
+  var base = sqft * pricing.ratePerSqft * multiplier;
+  var rooms = bedrooms * pricing.bedCharge + bathrooms * pricing.bathCharge;
+  var addonsTotal = 0;
+  var addonLines = [];
+  (input.addons || []).forEach(function (key) {
+    var price = pricing.addonPrices[key];
+    if (price === undefined) throw new Error("Unknown add on: " + key);
+    addonsTotal += price;
+    addonLines.push({ label: ADDON_LABELS[key], amount: price });
+  });
+
+  var subtotal = base + rooms + addonsTotal;
+  var discountAmount = subtotal * discount;
+  var afterDiscount = subtotal - discountAmount;
+  var total = Math.max(pricing.minCharge, Math.round(afterDiscount));
+  var minApplied = total === pricing.minCharge && Math.round(afterDiscount) < pricing.minCharge;
+
+  return {
+    base: base,
+    rooms: rooms,
+    addonLines: addonLines,
+    addonsTotal: addonsTotal,
+    subtotal: subtotal,
+    discountRate: discount,
+    discountAmount: discountAmount,
+    minApplied: minApplied,
+    total: total
+  };
+}
+
+// ---------- Page wiring ----------
+function money(n) {
+  return "$" + n.toFixed(2).replace(/\.00$/, "");
+}
+function moneyExact(n) {
+  return "$" + n.toFixed(2);
+}
+
+function readPricing() {
+  function num(id, fallback) {
+    var v = parseFloat(document.getElementById(id).value);
+    return isFinite(v) && v >= 0 ? v : fallback;
+  }
+  var d = defaultPricing();
+  return {
+    ratePerSqft: num("rate", d.ratePerSqft) || d.ratePerSqft,
+    minCharge: num("minCharge", d.minCharge),
+    bedCharge: num("bedCharge", d.bedCharge),
+    bathCharge: num("bathCharge", d.bathCharge),
+    addonPrices: {
+      fridge: num("priceFridge", d.addonPrices.fridge),
+      oven: num("priceOven", d.addonPrices.oven),
+      windows: num("priceWindows", d.addonPrices.windows),
+      laundry: num("priceLaundry", d.addonPrices.laundry)
+    }
+  };
+}
+
+function readInput() {
+  var addons = [];
+  document.querySelectorAll(".addon-box:checked").forEach(function (box) { addons.push(box.value); });
+  return {
+    sqft: document.getElementById("sqft").value,
+    bedrooms: document.getElementById("bedrooms").value,
+    bathrooms: document.getElementById("bathrooms").value,
+    type: document.getElementById("type").value,
+    addons: addons,
+    frequency: document.getElementById("frequency").value
+  };
+}
+
+function refreshAddonPrices(pricing) {
+  document.querySelectorAll("[data-price-for]").forEach(function (el) {
+    el.textContent = "+ " + money(pricing.addonPrices[el.getAttribute("data-price-for")]);
+  });
+}
+
+function render() {
+  var pricing = readPricing();
+  refreshAddonPrices(pricing);
+  var input = readInput();
+  var errorEl = document.getElementById("error");
+  var breakdownEl = document.getElementById("breakdown");
+  var totalEl = document.getElementById("total");
+  var perEl = document.getElementById("perNote");
+  var quote;
+  try {
+    quote = computeQuote(input, pricing);
+  } catch (e) {
+    errorEl.textContent = e.message;
+    breakdownEl.innerHTML = "";
+    totalEl.textContent = "—";
+    perEl.textContent = "";
+    return;
+  }
+  errorEl.textContent = "";
+  var lines = [];
+  lines.push('<div class="line"><span>Base cleaning: ' + Number(input.sqft).toLocaleString() + " sq ft x " + moneyExact(pricing.ratePerSqft) + " (" + TYPE_LABELS[input.type] + ')</span><span>' + moneyExact(quote.base) + "</span></div>");
+  lines.push('<div class="line"><span>Rooms: ' + input.bedrooms + " bed, " + input.bathrooms + ' bath</span><span>' + moneyExact(quote.rooms) + "</span></div>");
+  quote.addonLines.forEach(function (l) {
+    lines.push('<div class="line"><span>Add on: ' + l.label + '</span><span>' + moneyExact(l.amount) + "</span></div>");
+  });
+  lines.push('<div class="line subtotal"><span>Subtotal</span><span>' + moneyExact(quote.subtotal) + "</span></div>");
+  if (quote.discountRate > 0) {
+    lines.push('<div class="line discount"><span>Frequency discount (' + FREQ_LABELS[input.frequency] + ')</span><span>-' + moneyExact(quote.discountAmount) + "</span></div>");
+  }
+  if (quote.minApplied) {
+    lines.push('<div class="line"><span>Minimum charge applied</span><span>' + money(pricing.minCharge) + "</span></div>");
+  }
+  breakdownEl.innerHTML = lines.join("");
+  totalEl.textContent = money(quote.total);
+  perEl.textContent = input.frequency === "once" ? "One time visit" : "Per visit, " + FREQ_LABELS[input.frequency].split(",")[0].toLowerCase() + " plan";
+}
+
+["sqft", "bedrooms", "bathrooms", "type", "frequency", "rate", "minCharge", "bedCharge", "bathCharge", "priceFridge", "priceOven", "priceWindows", "priceLaundry"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+document.querySelectorAll(".addon-box").forEach(function (box) { box.addEventListener("change", render); });
+render();
+
+// ---------- Test cases ----------
+var TEST_CASES = [
+  { name: "1,000 sq ft, standard, 2 bed 1 bath, one time", input: { sqft: 1000, bedrooms: 2, bathrooms: 1, type: "standard", addons: [], frequency: "once" }, expected: 155 },
+  { name: "Same home, deep clean", input: { sqft: 1000, bedrooms: 2, bathrooms: 1, type: "deep", addons: [], frequency: "once" }, expected: 215 },
+  { name: "2,000 sq ft, standard, 3 bed 2 bath, one time", input: { sqft: 2000, bedrooms: 3, bathrooms: 2, type: "standard", addons: [], frequency: "once" }, expected: 300 },
+  { name: "Case 3 plus fridge and oven add ons", input: { sqft: 2000, bedrooms: 3, bathrooms: 2, type: "standard", addons: ["fridge", "oven"], frequency: "once" }, expected: 365 },
+  { name: "Case 4 on a weekly plan (20% off)", input: { sqft: 2000, bedrooms: 3, bathrooms: 2, type: "standard", addons: ["fridge", "oven"], frequency: "weekly" }, expected: 292 },
+  { name: "500 sq ft studio area home, minimum charge applies", input: { sqft: 500, bedrooms: 1, bathrooms: 1, type: "standard", addons: [], frequency: "once" }, expected: 89 },
+  { name: "1,500 sq ft, move out clean, 2 bed 1 bath", input: { sqft: 1500, bedrooms: 2, bathrooms: 1, type: "moveout", addons: [], frequency: "once" }, expected: 359 },
+  { name: "1,500 sq ft, standard, windows add on", input: { sqft: 1500, bedrooms: 2, bathrooms: 1, type: "standard", addons: ["windows"], frequency: "once" }, expected: 260 },
+  { name: "Case 1 on a monthly plan (10% off, rounds to whole dollars)", input: { sqft: 1000, bedrooms: 2, bathrooms: 1, type: "standard", addons: [], frequency: "monthly" }, expected: 140 },
+  { name: "3,000 sq ft, deep clean, 4 bed 3 bath, all add ons, biweekly (15% off)", input: { sqft: 3000, bedrooms: 4, bathrooms: 3, type: "deep", addons: ["fridge", "oven", "windows", "laundry"], frequency: "biweekly" }, expected: 646 }
+];
+
+var testBody = document.getElementById("testBody");
+TEST_CASES.forEach(function (tc, i) {
+  var tr = document.createElement("tr");
+  tr.innerHTML = "<td>" + (i + 1) + "</td><td>" + tc.name + '</td><td class="num">' + money(tc.expected) + '</td><td class="num" id="testResult' + i + '">Not run</td>';
+  testBody.appendChild(tr);
+});
+
+document.getElementById("runTests").addEventListener("click", function () {
+  var pricing = defaultPricing();
+  var passed = 0;
+  TEST_CASES.forEach(function (tc, i) {
+    var cell = document.getElementById("testResult" + i);
+    try {
+      var q = computeQuote(tc.input, pricing);
+      if (q.total === tc.expected) {
+        cell.innerHTML = '<span class="pass">' + money(q.total) + " PASS</span>";
+        passed++;
+      } else {
+        cell.innerHTML = '<span class="fail">' + money(q.total) + " FAIL</span>";
+      }
+    } catch (e) {
+      cell.innerHTML = '<span class="fail">Error</span>';
+    }
+  });
+  document.getElementById("testSummary").textContent = passed + " of " + TEST_CASES.length + " test cases passed at the sample pricing.";
+});
+</script>
+</body>
+</html>
