@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SparklePro Cleaning Co. — Business Dashboard (Demo)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card2: #1c2330;
+    --line: #2a3342;
+    --text: #e8edf3;
+    --muted: #9aa7b5;
+    --accent: #2dd4bf;
+    --accent-dark: #0f766e;
+    --warn-bg: #3a2f10;
+    --warn-line: #8a6d1a;
+    --warn-text: #f5d67a;
+    --ok: #4ade80;
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    padding: 16px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .disclaimer {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: var(--warn-text);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 6px 0 16px; }
+  header h1 { font-size: 23px; }
+  header h1 span { color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .range { display: flex; gap: 8px; }
+  .range button {
+    background: var(--card2); color: var(--muted); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer;
+  }
+  .range button.active { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { font-size: 29px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .delta { font-size: 13px; margin-top: 3px; }
+  .delta.up { color: var(--ok); }
+  .delta.flat { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card h2 { font-size: 16px; color: var(--accent); margin-bottom: 14px; }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding-top: 8px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; max-width: 52px; background: var(--accent-dark); border-radius: 6px 6px 0 0; min-height: 4px; }
+  .bar:hover { background: var(--accent); }
+  .bar-val { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar-lab { font-size: 12.5px; color: var(--muted); }
+  .svc { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; }
+  .svc:last-child { border-bottom: none; }
+  .svc .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .hide-sm { display: none; } }
+  .status { font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .status.done { background: #10301f; color: #b7f0cd; }
+  .status.sched { background: #17283f; color: #bcd7fb; }
+  .status.prog { background: #3a2f10; color: #f5d67a; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 20px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="disclaimer"><strong>Demonstration only.</strong> SparklePro Cleaning Co. is a fictional business and every number on this page is sample data created to showcase the dashboard.</div>
+
+  <header>
+    <div>
+      <h1><span>SparklePro</span> Business Dashboard</h1>
+      <div class="sub" id="rangeLabel">This week at a glance</div>
+    </div>
+    <div class="range">
+      <button id="btnWeek" class="active" type="button">This week</button>
+      <button id="btnMonth" type="button">This month</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Revenue</div><div class="value" id="kRevenue">$0</div><div class="delta up" id="kRevenueDelta"></div></div>
+    <div class="kpi"><div class="label">Jobs completed</div><div class="value" id="kJobs">0</div><div class="delta up" id="kJobsDelta"></div></div>
+    <div class="kpi"><div class="label">New customers</div><div class="value" id="kCustomers">0</div><div class="delta flat" id="kCustomersDelta"></div></div>
+    <div class="kpi"><div class="label">Average ticket</div><div class="value" id="kTicket">$0</div><div class="delta flat" id="kTicketDelta"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="chartTitle">Revenue by day</h2>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Jobs by service</h2>
+      <div id="services"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Recent jobs</h2>
+    <table>
+      <thead><tr><th>Customer</th><th>Service</th><th class="hide-sm">When</th><th class="num">Amount</th><th>Status</th></tr></thead>
+      <tbody id="jobsBody"></tbody>
+    </table>
+  </div>
+
+  <footer>Built as a portfolio demonstration. Fictional business, sample data, no real customer information.</footer>
+</div>
+
+<script>
+"use strict";
+
+// Sample datasets. Revenue totals, job counts, and the average ticket
+// are computed from these numbers in render(), never typed twice.
+var DATA = {
+  week: {
+    label: "This week at a glance",
+    chartTitle: "Revenue by day",
+    series: [
+      { label: "Mon", revenue: 420 },
+      { label: "Tue", revenue: 385 },
+      { label: "Wed", revenue: 510 },
+      { label: "Thu", revenue: 465 },
+      { label: "Fri", revenue: 620 },
+      { label: "Sat", revenue: 780 },
+      { label: "Sun", revenue: 540 }
+    ],
+    jobsCompleted: 31,
+    newCustomers: 9,
+    revenueDelta: "+12% vs last week",
+    jobsDelta: "+4 vs last week",
+    customersDelta: "3 from referrals",
+    services: [
+      { name: "Standard clean", count: 14 },
+      { name: "Deep clean", count: 8 },
+      { name: "Move in / move out", count: 5 },
+      { name: "Add on heavy visits", count: 4 }
+    ],
+    jobs: [
+      { customer: "Maria G.", service: "Deep clean", when: "Today, 9:00 AM", amount: 215, status: "In progress", cls: "prog" },
+      { customer: "James T.", service: "Standard clean", when: "Today, 1:00 PM", amount: 155, status: "Scheduled", cls: "sched" },
+      { customer: "Priya S.", service: "Move out clean", when: "Yesterday", amount: 359, status: "Completed", cls: "done" },
+      { customer: "The Nguyen family", service: "Standard clean, windows", when: "Yesterday", amount: 260, status: "Completed", cls: "done" },
+      { customer: "Alex R.", service: "Deep clean, fridge", when: "Tuesday", amount: 250, status: "Completed", cls: "done" },
+      { customer: "Sarah L.", service: "Standard clean", when: "Monday", amount: 140, status: "Completed", cls: "done" }
+    ]
+  },
+  month: {
+    label: "This month at a glance",
+    chartTitle: "Revenue by week",
+    series: [
+      { label: "Week 1", revenue: 2980 },
+      { label: "Week 2", revenue: 3340 },
+      { label: "Week 3", revenue: 3120 },
+      { label: "Week 4", revenue: 3720 }
+    ],
+    jobsCompleted: 108,
+    newCustomers: 34,
+    revenueDelta: "+9% vs last month",
+    jobsDelta: "+11 vs last month",
+    customersDelta: "12 from referrals",
+    services: [
+      { name: "Standard clean", count: 49 },
+      { name: "Deep clean", count: 28 },
+      { name: "Move in / move out", count: 17 },
+      { name: "Add on heavy visits", count: 14 }
+    ],
+    jobs: [
+      { customer: "Maria G.", service: "Deep clean", when: "Today, 9:00 AM", amount: 215, status: "In progress", cls: "prog" },
+      { customer: "James T.", service: "Standard clean", when: "Today, 1:00 PM", amount: 155, status: "Scheduled", cls: "sched" },
+      { customer: "Priya S.", service: "Move out clean", when: "Yesterday", amount: 359, status: "Completed", cls: "done" },
+      { customer: "The Nguyen family", service: "Standard clean, windows", when: "Yesterday", amount: 260, status: "Completed", cls: "done" },
+      { customer: "Alex R.", service: "Deep clean, fridge", when: "Tuesday", amount: 250, status: "Completed", cls: "done" },
+      { customer: "Sarah L.", service: "Standard clean", when: "Monday", amount: 140, status: "Completed", cls: "done" }
+    ]
+  }
+};
+
+function money(n) { return "$" + n.toLocaleString(); }
+
+function render(range) {
+  var d = DATA[range];
+  var revenue = d.series.reduce(function (sum, p) { return sum + p.revenue; }, 0);
+  var avgTicket = Math.round(revenue / d.jobsCompleted);
+
+  document.getElementById("rangeLabel").textContent = d.label;
+  document.getElementById("kRevenue").textContent = money(revenue);
+  document.getElementById("kRevenueDelta").textContent = d.revenueDelta;
+  document.getElementById("kJobs").textContent = d.jobsCompleted;
+  document.getElementById("kJobsDelta").textContent = d.jobsDelta;
+  document.getElementById("kCustomers").textContent = d.newCustomers;
+  document.getElementById("kCustomersDelta").textContent = d.customersDelta;
+  document.getElementById("kTicket").textContent = money(avgTicket);
+  document.getElementById("kTicketDelta").textContent = "Revenue divided by jobs";
+  document.getElementById("chartTitle").textContent = d.chartTitle;
+
+  var max = Math.max.apply(null, d.series.map(function (p) { return p.revenue; }));
+  var chart = document.getElementById("chart");
+  chart.innerHTML = "";
+  d.series.forEach(function (p) {
+    var col = document.createElement("div");
+    col.className = "bar-col";
+    var pct = Math.max(4, Math.round((p.revenue / max) * 100));
+    col.innerHTML = '<div class="bar-val">' + money(p.revenue) + '</div><div class="bar" style="height:' + pct + '%"></div><div class="bar-lab">' + p.label + "</div>";
+    chart.appendChild(col);
+  });
+
+  var svc = document.getElementById("services");
+  svc.innerHTML = "";
+  d.services.forEach(function (s) {
+    var row = document.createElement("div");
+    row.className = "svc";
+    row.innerHTML = "<span>" + s.name + '</span><span class="n">' + s.count + " jobs</span>";
+    svc.appendChild(row);
+  });
+
+  var body = document.getElementById("jobsBody");
+  body.innerHTML = "";
+  d.jobs.forEach(function (j) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + j.customer + "</td><td>" + j.service + '</td><td class="hide-sm">' + j.when + '</td><td class="num">' + money(j.amount) + '</td><td><span class="status ' + j.cls + '">' + j.status + "</span></td>";
+    body.appendChild(tr);
+  });
+
+  document.getElementById("btnWeek").classList.toggle("active", range === "week");
+  document.getElementById("btnMonth").classList.toggle("active", range === "month");
+}
+
+document.getElementById("btnWeek").addEventListener("click", function () { render("week"); });
+document.getElementById("btnMonth").addEventListener("click", function () { render("month"); });
+render("week");
+</script>
+</body>
+</html>

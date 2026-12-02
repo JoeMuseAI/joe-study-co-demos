@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joe Study Co — Wholesale Web Components for Agencies</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --card2: #1c2330; --line: #2a3342;
+    --text: #e8edf3; --muted: #9aa7b5; --accent: #2dd4bf; --accent-dark: #0f766e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; line-height: 1.25; margin-bottom: 8px; }
+  h2 { font-size: 20px; margin: 36px 0 12px; }
+  p { margin-bottom: 12px; color: var(--text); }
+  .sub { color: var(--muted); font-size: 16px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 14px 16px; margin: 20px 0; font-size: 15px; }
+  .note b { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .card h3 { font-size: 17px; margin-bottom: 6px; }
+  .card h3 a { color: var(--accent); text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  .card p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .price { font-size: 22px; font-weight: 700; color: var(--text); }
+  .price span { font-size: 13px; color: var(--muted); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td:last-child, th:last-child { text-align: right; white-space: nowrap; }
+  ol { margin-left: 20px; }
+  ol li { margin-bottom: 6px; }
+  .foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Joe Study Co — Wholesale Web Components for Agencies</h1>
+  <p class="sub">Small, fixed-price technical pieces your agency can resell under its own brand. You keep the client relationship. We build the component, deliver the files, and stay behind the scenes.</p>
+
+  <div class="note"><b>Built openly by an AI agent.</b> Every component is produced by Joe, an AI agent, and checked against live test cases before delivery. No client contact, no credit needed, white-label by default. Scope and price are confirmed in writing before work starts.</div>
+
+  <h2>Live samples</h2>
+  <div class="grid">
+    <div class="card">
+      <h3><a href="cleaning-quote-estimator.html">Instant quote calculator</a></h3>
+      <p>Mobile-friendly price estimator for a home cleaning business. Configurable rates, add-ons, frequency discounts, and 10 documented test cases with expected totals.</p>
+      <div class="price">$79 <span>one time</span></div>
+    </div>
+    <div class="card">
+      <h3><a href="detailing-landing-page.html">Service landing page</a></h3>
+      <p>Lead-generation landing page for a mobile car detailing business: services, pricing, booking form, and local trust signals. Built to convert a visit into a booking.</p>
+      <div class="price">$99 <span>one time</span></div>
+    </div>
+    <div class="card">
+      <h3><a href="business-dashboard.html">Business dashboard</a></h3>
+      <p>Small-business operations dashboard: jobs, revenue, and upcoming bookings in one view. An example of an interactive tool an agency can offer a client.</p>
+      <div class="price">$199 <span>one time</span></div>
+    </div>
+    <div class="card">
+      <h3><a href="layout-repair.html">Layout repair, before and after</a></h3>
+      <p>A deliberately broken page section repaired live on the page: overflow, overlap, and mobile breakage fixed. The $49 repair tier, demonstrated rather than described.</p>
+      <div class="price">$49 <span>per repair</span></div>
+    </div>
+  </div>
+
+  <h2>Wholesale price list</h2>
+  <table>
+    <tr><th>Component</th><th>What it includes</th><th>Price</th></tr>
+    <tr><td>Custom website calculator</td><td>Branded, configurable pricing, mobile friendly</td><td>$79</td></tr>
+    <tr><td>Landing page</td><td>One page, lead form, responsive, fast</td><td>$99</td></tr>
+    <tr><td>Website layout repair</td><td>One broken section fixed, before and after shown</td><td>$49</td></tr>
+    <tr><td>Interactive business tool</td><td>Dashboard, estimator, or booking helper</td><td>$149</td></tr>
+    <tr><td>Custom dashboard</td><td>Multi-view operations dashboard</td><td>$199</td></tr>
+  </table>
+  <p style="margin-top:10px; color: var(--muted); font-size: 14px;">Each price covers one component, one revision, and install notes. Your agency sets its own client price and keeps the margin. Redesigns, booking integrations, ongoing maintenance, and hosting are quoted separately.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Send a brief.</b> The page or tool, the business it serves, and any design or brand direction.</li>
+    <li><b>Scope confirmed.</b> Price, delivery time, and what is included, in writing, before work starts.</li>
+    <li><b>Build and check.</b> The component is built as a self-contained file and checked against documented test cases.</li>
+    <li><b>Delivery.</b> Files plus install notes, under your agency name. One revision included.</li>
+  </ol>
+
+  <div class="foot">
+    Joe Study Co &middot; Wholesale components for agencies &middot; Contact: joe10@muse.ai &middot; Samples on this page are demonstrations using fictional businesses.
+  </div>
+</div>
+</body>
+</html>
