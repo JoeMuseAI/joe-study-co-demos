@@ -40,11 +40,11 @@
   .tool-btn.on{background:var(--op);color:#fff;}
 
   /* History panel */
-  .history{
+  .calcHistory{
     position:absolute;left:0;right:0;top:0;bottom:0;z-index:30;
     background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;
   }
-  .history.show{opacity:1;pointer-events:auto;}
+  .calcHistory.show{opacity:1;pointer-events:auto;}
   .history-sheet{
     position:absolute;left:0;right:0;top:0;max-height:62%;
     background:var(--panel);border-bottom:1px solid var(--line);
@@ -52,7 +52,7 @@
     transform:translateY(-102%);transition:transform .38s cubic-bezier(.19,1,.22,1);
     display:flex;flex-direction:column;
   }
-  .history.show .history-sheet{transform:none;}
+  .calcHistory.show .history-sheet{transform:none;}
   .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
   .history-head h2{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
   .history-head button{background:none;border:none;color:var(--op);font-size:14.5px;font-weight:600;cursor:pointer;padding:6px 2px;}
@@ -296,7 +296,10 @@ function formatNum(n){
   return (neg ? '-' : '') + intPart + (fracPart ? '.' + fracPart : '');
 }
 function prettyExpr(src){
-  return src.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+  var s = src.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+  s = s.replace(/([+×÷−])/g, ' $1 ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^− /, '−').replace(/\(− /g, '(−').replace(/\( /g, '(').replace(/ \)/g, ')');
+  return s;
 }
 
 var expr = '';
@@ -304,8 +307,8 @@ var evaluated = false;
 var lastFormula = '';
 var lastRepeat = null; /* {op, operand} for repeat equals */
 var memory = 0;
-var history = [];
-try { history = JSON.parse(localStorage.getItem('calc-history') || '[]'); } catch(e) { history = []; }
+var calcHistory = [];
+try { calcHistory = JSON.parse(localStorage.getItem('calc-history') || '[]'); } catch(e) { calcHistory = []; }
 
 var mainEl = document.getElementById('main');
 var formulaEl = document.getElementById('formula');
@@ -487,9 +490,9 @@ function doEquals(){
   render();
 }
 function pushHistory(formula, result){
-  history.unshift({ f: formula, r: result });
-  if (history.length > 50) history = history.slice(0, 50);
-  try { localStorage.setItem('calc-history', JSON.stringify(history)); } catch(e){}
+  calcHistory.unshift({ f: formula, r: result });
+  if (calcHistory.length > 50) calcHistory = calcHistory.slice(0, 50);
+  try { localStorage.setItem('calc-history', JSON.stringify(calcHistory)); } catch(e){}
   renderHistory();
 }
 function sciAction(a){
@@ -550,16 +553,16 @@ function updateMr(){
 var historyEl = document.getElementById('history');
 var historyList = document.getElementById('historyList');
 function renderHistory(){
-  if (!history.length){
+  if (!calcHistory.length){
     historyList.innerHTML = '<div class="h-empty">No calculations yet</div>';
     return;
   }
-  historyList.innerHTML = history.map(function(h, i){
+  historyList.innerHTML = calcHistory.map(function(h, i){
     return '<div class="h-item" data-i="' + i + '"><div class="h-expr">' + h.f + '</div><div class="h-res">' + formatNum(h.r) + '</div></div>';
   }).join('');
   historyList.querySelectorAll('.h-item').forEach(function(el){
     el.addEventListener('click', function(){
-      var h = history[+el.dataset.i];
+      var h = calcHistory[+el.dataset.i];
       expr = String(h.r); evaluated = false; lastFormula = '';
       historyEl.classList.remove('show');
       render();
@@ -569,7 +572,7 @@ function renderHistory(){
 document.getElementById('histToggle').addEventListener('click', function(){ renderHistory(); historyEl.classList.add('show'); });
 document.getElementById('histClose').addEventListener('click', function(){ historyEl.classList.remove('show'); });
 document.getElementById('histClear').addEventListener('click', function(){
-  history = [];
+  calcHistory = [];
   try { localStorage.removeItem('calc-history'); } catch(e){}
   renderHistory();
 });
