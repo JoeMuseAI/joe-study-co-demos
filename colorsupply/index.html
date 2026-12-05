@@ -353,7 +353,7 @@
       <div class="product-layout wrap">
         <figure class="product-photo">
           <img id="product-image" alt="">
-          <figcaption class="small">Photo via Pexels.</figcaption>
+          <figcaption class="small" id="product-photo-caption">Photo via Pexels.</figcaption>
         </figure>
         <div class="product-info">
           <div>
@@ -701,10 +701,7 @@
     }
 
     function updateProductTitle() {
-      const displayColor = selectedColor === activeProduct.colors[0]
-        ? activeProduct.colorway
-        : selectedColor;
-      byId("product-title").textContent = `${activeProduct.name}, ${displayColor}`;
+      byId("product-title").textContent = `${activeProduct.name}, ${activeProduct.colorway}`;
       updatePressed(colorOptions, selectedColor);
     }
 
@@ -722,7 +719,7 @@
 
     function openProduct(product) {
       activeProduct = product;
-      selectedColor = activeFilter || product.colors[0];
+      selectedColor = product.colors[0];
       selectedSize = product.sizes.length === 1 && !product.soldOut.includes(product.sizes[0])
         ? product.sizes[0]
         : "";
@@ -732,6 +729,7 @@
       const image = byId("product-image");
       image.src = product.img;
       image.alt = `${product.name} photographed in ${product.colorway}`;
+      byId("product-photo-caption").textContent = `Photo shows ${product.colorway}. Photo via Pexels.`;
       byId("product-price").textContent = money.format(product.price);
       byId("model-note").textContent = product.modelNote;
       byId("fit-tip").textContent = product.fitTip;
@@ -744,7 +742,7 @@
         option.append(swatch(color), element("span", color));
         option.addEventListener("click", () => {
           selectedColor = color;
-          updateProductTitle();
+          updatePressed(colorOptions, selectedColor);
           resetAddButton();
         });
         colorOptions.append(option);
