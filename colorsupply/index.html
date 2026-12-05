@@ -474,7 +474,7 @@
       {
         id: "crew-white",
         name: "Classic Crewneck",
-        colorway: "White",
+        colorway: "Optic White",
         price: 75,
         img: "img/crew-white.webp",
         modelNote: `Model is 5'7", wearing a size S`,
@@ -625,11 +625,14 @@
       byId("filter-label").textContent = activeFilter ? `Showing: ${activeFilter}` : "";
       for (const tile of productGrid.children) {
         const product = products.find((item) => item.id === tile.dataset.product);
-        tile.hidden = Boolean(activeFilter && !product.colors.includes(activeFilter));
+        tile.hidden = Boolean(activeFilter && product.colorway !== activeFilter);
       }
     }
 
-    for (const color of Object.keys(palette)) {
+    const photographedColors = [...Object.keys(palette), ...Object.keys(extraSwatches)]
+      .filter((color) => products.some((product) => product.colorway === color));
+
+    for (const color of photographedColors) {
       const option = button(undefined, "wall-button");
       option.dataset.color = color;
       option.setAttribute("aria-pressed", "false");
