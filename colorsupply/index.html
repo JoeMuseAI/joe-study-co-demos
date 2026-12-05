@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>COLOR SUPPLY CO. | Drop 01</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap");
+
+    :root {
+      color-scheme: light;
+      --background: #fff;
+      --text: #111;
+      --muted: #545454;
+      --card: #f6f6f5;
+      --border: #dededc;
+      --button-bg: #111;
+      --button-text: #fff;
+      --scrim: rgb(0 0 0 / .54);
+      --gutter: clamp(16px, 4vw, 64px);
+      --gap: clamp(12px, 2vw, 28px);
+      font-family: Archivo, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --background: #111214;
+        --text: #f2f2f0;
+        --muted: #b7b7b5;
+        --card: #1a1b1e;
+        --border: #2c2d31;
+        --button-bg: #f2f2f0;
+        --button-text: #111214;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--background); color: var(--text); }
+    body:has(dialog[open]) { overflow: hidden; }
+    h1, h2, h3, p, figure { margin: 0; }
+    img { display: block; width: 100%; }
+    a { color: inherit; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    button, input { border-radius: 0; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(100%, 1600px); padding-inline: var(--gutter); margin-inline: auto; }
+    .small { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+    .announcement {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .65rem;
+      padding: .6rem 1rem;
+      background: var(--button-bg);
+      color: var(--button-text);
+      font-size: .75rem;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: "brand nav bag";
+      align-items: center;
+      gap: 14px;
+      padding-block: 17px;
+    }
+
+    .wordmark {
+      grid-area: brand;
+      width: fit-content;
+      font-weight: 800;
+      letter-spacing: -.045em;
+      text-decoration: none;
+    }
+
+    .nav { grid-area: nav; display: flex; gap: clamp(18px, 3vw, 42px); font-size: .875rem; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+    .header-bag { grid-area: bag; justify-self: end; white-space: nowrap; }
+
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      padding: .65rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--text);
+      font-size: .86rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .button:hover { border-color: var(--text); }
+    .primary { background: var(--button-bg); color: var(--button-text); border-color: var(--button-bg); }
+    .primary:focus-visible { outline-color: var(--text); }
+    .primary:disabled { opacity: .65; }
+    .text-button {
+      padding: .2em 0;
+      border: 0;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      align-items: end;
+      min-height: clamp(420px, 59vw, 740px);
+      isolation: isolate;
+      background: var(--card);
+    }
+
+    .hero img { position: absolute; inset: 0; height: 100%; object-fit: cover; z-index: -1; }
+    .hero-inner { padding-block: clamp(20px, 5vw, 74px); }
+    .hero-copy {
+      width: fit-content;
+      max-width: 36rem;
+      padding: clamp(20px, 3vw, 44px);
+      background: var(--background);
+    }
+
+    h1 { max-width: 10ch; font-size: clamp(2.65rem, 6vw, 6rem); line-height: .93; letter-spacing: -.065em; }
+    .hero p { max-width: 34ch; margin-block: 1rem 1.25rem; line-height: 1.45; }
+
+    .color-section { padding-block: 26px; border-bottom: 1px solid var(--border); }
+    .color-wall {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(74px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px;
+      scrollbar-width: thin;
+    }
+
+    .wall-button {
+      display: grid;
+      align-content: start;
+      gap: .5rem;
+      padding: 0 0 .4rem;
+      border: 0;
+      background: none;
+      text-align: left;
+      font-size: .75rem;
+    }
+
+    .swatch { display: block; background: var(--swatch); border: 1px solid var(--border); }
+    .wall-button .swatch { height: clamp(32px, 5vw, 64px); }
+    .wall-button:hover .swatch, .wall-button[aria-pressed="true"] .swatch {
+      outline: 1px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .shop, .about { padding-block: clamp(42px, 7vw, 104px); }
+    .section-title { font-size: clamp(2rem, 4vw, 3.8rem); line-height: 1; letter-spacing: -.055em; }
+    .shop-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .8rem; margin-bottom: 1.5rem; }
+    .filter { display: flex; align-items: baseline; gap: .8rem; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px var(--gap); }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: left;
+    }
+
+    .tile:hover { border-color: var(--text); }
+    .tile img { aspect-ratio: 4 / 5; object-fit: cover; }
+    .tile-info { display: grid; gap: .45rem; padding: clamp(10px, 1.2vw, 18px); }
+    .tile-name { font-size: clamp(.85rem, 1.4vw, 1.05rem); font-weight: 600; }
+    .tile-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .75rem; font-size: .86rem; }
+    .guide-note { margin-top: 20px; }
+
+    .editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px var(--gap); }
+    .editorial img { aspect-ratio: 4 / 5; object-fit: cover; background: var(--card); }
+    .editorial figcaption { grid-column: 1 / -1; font-size: .9rem; }
+    .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--gap); }
+    .about-copy { display: grid; gap: 1rem; max-width: 47ch; line-height: 1.6; }
+
+    footer { border-top: 1px solid var(--border); background: var(--card); }
+    .footer-inner { display: grid; gap: 24px; padding-block: 36px; }
+    .newsletter { display: grid; gap: .6rem; max-width: 420px; }
+    .newsletter label { font-weight: 700; }
+    .newsletter-fields { display: flex; gap: 8px; }
+    .newsletter input { width: 100%; min-width: 0; padding: .6rem .8rem; background: var(--background); border: 1px solid var(--border); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px 22px; font-size: .85rem; }
+
+    dialog {
+      padding: 0;
+      color: var(--text);
+      background: var(--background);
+      border: 0;
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop { background: var(--scrim); }
+    .product-dialog { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--border); }
+    .product-layout { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: clamp(22px, 5vw, 76px); padding-block: clamp(20px, 4vw, 56px); }
+    .product-photo img { aspect-ratio: 4 / 5; object-fit: cover; background: var(--card); }
+    .product-photo figcaption { margin-top: .5rem; }
+    .product-info { display: grid; gap: 1.15rem; line-height: 1.45; }
+    .product-info h2 { font-size: clamp(1.9rem, 3.8vw, 3.6rem); line-height: 1; letter-spacing: -.05em; }
+    .price-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; margin-top: .75rem; }
+    .price-line strong { white-space: nowrap; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: .45rem; font-size: .86rem; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-height: 40px; padding: .4rem .55rem; gap: .4rem; }
+    .chip .swatch { width: .95rem; height: .95rem; flex-shrink: 0; }
+    .chip[aria-pressed="true"], .size[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+    .size { min-width: 44px; padding-inline: .65rem; }
+    .size:disabled { color: var(--muted); text-decoration: line-through; background: var(--card); }
+    .size-row { outline: 2px solid transparent; outline-offset: 4px; }
+    .size-row.invalid { outline-color: var(--text); }
+    .size-error { margin-top: .65rem; font-weight: 600; font-size: .85rem; }
+    .fit-tip { padding: .9rem 1rem; background: var(--card); border: 1px solid var(--border); }
+    .fit-tip strong { display: block; margin-bottom: .25rem; font-size: .72rem; letter-spacing: .08em; }
+    .measurements h3 { font-size: 1rem; margin-bottom: .5rem; }
+    .measurements p.small { margin-top: .5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { padding: .44rem .5rem; border-bottom: 1px solid var(--border); text-align: left; }
+    thead { background: var(--card); }
+    .delivery { display: grid; gap: .3rem; font-size: .87rem; }
+    .add-button { width: 100%; }
+
+    .bag-dialog { width: min(100%, 480px); max-width: none; height: 100%; max-height: none; margin: 0 0 0 auto; border-left: 1px solid var(--border); }
+    .bag-inner { display: grid; gap: 20px; padding: 20px; }
+    .bag-heading, .bag-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .bag-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .bag-entry { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .bag-entry img { aspect-ratio: 4 / 5; object-fit: cover; background: var(--card); }
+    .bag-entry p { margin-bottom: .25rem; }
+    .bag-total { font-weight: 700; }
+
+    @media (max-width: 699px) {
+      .header {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "brand bag" "nav nav";
+      }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about, .product-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="announcement">
+    <span>Free US shipping over $100</span>
+    <span aria-hidden="true">·</span>
+    <span>30 day returns</span>
+  </div>
+
+  <header class="header wrap">
+    <a class="wordmark" href="#top">COLOR SUPPLY CO.</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#shop">Shop</a>
+      <a href="#colors">Colors</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="button header-bag" type="button" data-open-bag>Bag (0)</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <img src="img/hero.webp" alt="" fetchpriority="high">
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <h1 id="hero-title">One cut. Every color.</h1>
+          <p>Unisex essentials in organic cotton, garment dyed in small batches.</p>
+          <a class="button primary" href="#shop">Shop Drop 01</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="color-section" id="colors" aria-label="Colors">
+      <div class="wrap">
+        <div class="color-wall" id="color-wall"></div>
+      </div>
+    </section>
+
+    <section class="shop wrap" id="shop" aria-labelledby="shop-title">
+      <div class="shop-heading">
+        <h2 class="section-title" id="shop-title">Drop 01</h2>
+        <div class="filter small" id="filter-note" hidden>
+          <span id="filter-label"></span>
+          <button class="text-button" type="button" id="clear-filter">Clear</button>
+        </div>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+      <p class="small guide-note">Unisex sizing XS to 2XL on every style.</p>
+    </section>
+
+    <figure class="editorial wrap">
+      <img src="img/ed-mint.webp" alt="Mint colorway editorial photograph" loading="lazy">
+      <img src="img/ed-yellow.webp" alt="Butter colorway editorial photograph" loading="lazy">
+      <figcaption>Garment dyed, pre washed, ready to live in.</figcaption>
+    </figure>
+
+    <section class="about wrap" id="about" aria-labelledby="about-title">
+      <h2 class="section-title" id="about-title">About</h2>
+      <div class="about-copy">
+        <p>We make everyday essentials in organic cotton, from lightweight jersey tees to heavyweight brushed fleece.</p>
+        <p>We garment dye in small batches, giving each piece its color after it’s been sewn.</p>
+        <p>Our clothing comes in unisex cuts sized XS to 2XL.</p>
+        <p><strong>Our cuts are unisex. Women may prefer one size down.</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner wrap">
+      <form class="newsletter" id="newsletter">
+        <label for="newsletter-email">Newsletter</label>
+        <div class="newsletter-fields">
+          <input id="newsletter-email" name="email" aria-label="Email address" type="email" autocomplete="email" required>
+          <button class="button primary" type="submit">Join</button>
+        </div>
+        <p class="small" id="newsletter-status" role="status"></p>
+      </form>
+      <div class="footer-links">
+        <span>Shipping</span>
+        <span>Returns</span>
+        <span>Size Guide</span>
+        <span>Contact</span>
+      </div>
+      <p class="small">Photography via Pexels. Prices in USD.</p>
+    </div>
+  </footer>
+
+  <dialog class="product-dialog" id="product-view" aria-labelledby="product-title">
+    <section>
+      <div class="dialog-header wrap">
+        <button class="button" id="back-to-shop" type="button" autofocus>Back to shop</button>
+        <button class="button" type="button" data-open-bag>Bag (0)</button>
+      </div>
+      <div class="product-layout wrap">
+        <figure class="product-photo">
+          <img id="product-image" alt="">
+          <figcaption class="small">Photo via Pexels.</figcaption>
+        </figure>
+        <div class="product-info">
+          <div>
+            <h2 id="product-title"></h2>
+            <p class="price-line"><strong id="product-price"></strong><span class="small" id="model-note"></span></p>
+          </div>
+          <fieldset>
+            <legend>Colorway</legend>
+            <div class="controls" id="colorway-options"></div>
+          </fieldset>
+          <fieldset class="size-row" id="size-row">
+            <legend>Size</legend>
+            <div class="controls" id="size-options"></div>
+          </fieldset>
+          <p class="size-error" id="size-error" role="alert" hidden>Please pick a size</p>
+          <p class="fit-tip"><strong>FIT TIP</strong><span id="fit-tip"></span></p>
+          <p id="fabric"></p>
+          <section class="measurements" aria-labelledby="measurements-title">
+            <h3 id="measurements-title">Garment measurements</h3>
+            <div id="measurement-data"></div>
+            <p class="small">Measurements in inches, tolerance plus or minus 0.8 in.</p>
+          </section>
+          <button class="button primary add-button" id="add-to-bag" type="button">Add to Bag</button>
+          <div class="delivery">
+            <p>Ships in 1 to 3 business days. Free US shipping over $100.</p>
+            <p>30 day returns, no questions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </dialog>
+
+  <dialog class="bag-dialog" id="bag-view" aria-labelledby="bag-title">
+    <div class="bag-inner">
+      <div class="bag-heading">
+        <h2 id="bag-title">Bag</h2>
+        <button class="button" type="button" id="close-bag" autofocus>Close</button>
+      </div>
+      <p id="bag-empty">Your bag is empty.</p>
+      <ul class="bag-list" id="bag-list" hidden></ul>
+      <p class="bag-total" id="bag-total" hidden><span>Subtotal</span><span id="bag-subtotal"></span></p>
+    </div>
+  </dialog>
+
+  <script>
+    const palette = {
+      "Ultra Violet": "#7a5fd0",
+      "Faded Grape": "#a58fc4",
+      "Burned Orange": "#d96f32",
+      "Polar Blue": "#a9c6de",
+      "Dusty Olive": "#8a8f6a",
+      "Butter": "#f2d06b",
+      "Mint": "#bfe3c8",
+      "Optic White": "#f7f7f5",
+      "Washed Black": "#2b2b2e",
+      "Heather Grey": "#b9bcc0"
+    };
+
+    const extraSwatches = {
+      "Navy Block": "#283347",
+      "Natural Canvas": "#e5dac2"
+    };
+
+    const apparelSizes = ["XS", "S", "M", "L", "XL", "2XL"];
+    const crewMeasurements = {
+      XS: { Chest: 40, Length: 25 },
+      S: { Chest: 42, Length: 26 },
+      M: { Chest: 44, Length: 27 },
+      L: { Chest: 46, Length: 28 },
+      XL: { Chest: 49, Length: 29 },
+      "2XL": { Chest: 52, Length: 30 }
+    };
+    const crewFitTip = "Unisex cut with a dropped shoulder. Women may prefer one size down.";
+
+    const products = [
+      {
+        id: "hoodie",
+        name: "Classic Hoodie",
+        colorway: "Butter",
+        price: 88,
+        img: "img/hoodie.webp",
+        modelNote: `Model is 6'0", wearing a size M`,
+        fabric: "100% organic cotton, 350g brushed fleece, garment dyed, pre washed.",
+        fitTip: "Cut boxy through the body. Size down for a closer fit.",
+        colors: ["Butter", "Ultra Violet", "Faded Grape", "Burned Orange", "Polar Blue", "Dusty Olive", "Mint", "Washed Black"],
+        soldOut: ["XS"],
+        sizes: apparelSizes,
+        measurements: {
+          XS: { Chest: 42, Length: 25 },
+          S: { Chest: 44, Length: 26 },
+          M: { Chest: 46, Length: 27 },
+          L: { Chest: 48, Length: 28 },
+          XL: { Chest: 51, Length: 29 },
+          "2XL": { Chest: 54, Length: 30 }
+        }
+      },
+      {
+        id: "tee",
+        name: "Classic Tee",
+        colorway: "Optic White",
+        price: 40,
+        img: "img/tee.webp",
+        modelNote: `Model is 6'1", wearing a size L`,
+        fabric: "100% organic cotton jersey, 180g, garment dyed.",
+        fitTip: "A longer, straighter body than most tees. True to size.",
+        colors: ["Optic White", "Washed Black", "Heather Grey", "Butter", "Burned Orange", "Polar Blue", "Faded Grape"],
+        soldOut: ["2XL"],
+        sizes: apparelSizes,
+        measurements: {
+          XS: { Chest: 36, Length: 26 },
+          S: { Chest: 38, Length: 27 },
+          M: { Chest: 40, Length: 28 },
+          L: { Chest: 42, Length: 29 },
+          XL: { Chest: 45, Length: 30 },
+          "2XL": { Chest: 48, Length: 31 }
+        }
+      },
+      {
+        id: "crew-white",
+        name: "Classic Crewneck",
+        colorway: "White",
+        price: 75,
+        img: "img/crew-white.webp",
+        modelNote: `Model is 5'7", wearing a size S`,
+        fabric: "100% organic cotton, 350g brushed fleece.",
+        fitTip: crewFitTip,
+        colors: ["Optic White", "Heather Grey", "Mint", "Dusty Olive", "Faded Grape", "Butter"],
+        soldOut: ["XL"],
+        sizes: apparelSizes,
+        measurements: crewMeasurements
+      },
+      {
+        id: "crew-blue",
+        name: "Classic Crewneck",
+        colorway: "Polar Blue",
+        price: 75,
+        img: "img/crew-blue.webp",
+        modelNote: `Model is 5'10", wearing a size M`,
+        fabric: "100% organic cotton, 350g brushed fleece.",
+        fitTip: crewFitTip,
+        colors: ["Polar Blue", "Optic White", "Ultra Violet", "Mint", "Washed Black", "Burned Orange"],
+        soldOut: ["XS", "2XL"],
+        sizes: apparelSizes,
+        measurements: crewMeasurements
+      },
+      {
+        id: "sweatpant",
+        name: "Classic Sweatpant",
+        colorway: "Polar Blue",
+        price: 78,
+        img: "img/sweatpant.webp",
+        modelNote: `Model is 6'2", wearing a size L`,
+        fabric: "100% organic cotton fleece, 350g, elastic waist with drawcord.",
+        fitTip: "Tapered leg with a ribbed cuff. Sits at the ankle.",
+        colors: ["Polar Blue", "Washed Black", "Heather Grey", "Dusty Olive", "Mint"],
+        soldOut: ["S"],
+        sizes: apparelSizes,
+        measurements: {
+          XS: { Waist: 24, Inseam: 27 },
+          S: { Waist: 26, Inseam: 28 },
+          M: { Waist: 28, Inseam: 29 },
+          L: { Waist: 30, Inseam: 30 },
+          XL: { Waist: 33, Inseam: 30 },
+          "2XL": { Waist: 36, Inseam: 31 }
+        }
+      },
+      {
+        id: "qzip",
+        name: "Quarter Zip",
+        colorway: "Navy Block",
+        price: 88,
+        img: "img/qzip.webp",
+        modelNote: `Model is 5'9", wearing a size M`,
+        fabric: "100% organic cotton fleece, 350g, metal zip.",
+        fitTip: "Straight body, stands away from the neck. True to size.",
+        colors: ["Navy Block", "Washed Black", "Heather Grey", "Ultra Violet", "Burned Orange"],
+        soldOut: [],
+        sizes: apparelSizes,
+        measurements: {
+          XS: { Chest: 39, Length: 25 },
+          S: { Chest: 41, Length: 26 },
+          M: { Chest: 43, Length: 27 },
+          L: { Chest: 45, Length: 28 },
+          XL: { Chest: 48, Length: 29 },
+          "2XL": { Chest: 51, Length: 30 }
+        }
+      },
+      {
+        id: "cap",
+        name: "Color Cap",
+        colorway: "Optic White",
+        price: 35,
+        img: "img/cap.webp",
+        modelNote: "One size, adjustable.",
+        fabric: "100% organic cotton twill, garment dyed, adjustable strap.",
+        fitTip: "Low profile, unstructured crown.",
+        colors: ["Optic White", "Butter", "Faded Grape", "Burned Orange", "Polar Blue", "Washed Black"],
+        soldOut: [],
+        sizes: ["One Size"],
+        measurements: { line: "Adjustable circumference: 21 to 24 in." }
+      },
+      {
+        id: "tote",
+        name: "Shop Tote",
+        colorway: "Natural Canvas",
+        price: 30,
+        img: "img/tote.webp",
+        modelNote: "Carries a laptop, a hoodie, and groceries.",
+        fabric: "100% organic cotton canvas, 12oz, reinforced handles.",
+        fitTip: "One size. 38cm by 40cm.",
+        colors: ["Natural Canvas", "Washed Black", "Burned Orange", "Dusty Olive"],
+        soldOut: [],
+        sizes: ["One Size"],
+        measurements: { line: "Width: 15 in. Height: 15.7 in." }
+      }
+    ];
+
+    const byId = (id) => document.getElementById(id);
+    const colorWall = byId("color-wall");
+    const productGrid = byId("product-grid");
+    const productView = byId("product-view");
+    const bagView = byId("bag-view");
+    const colorOptions = byId("colorway-options");
+    const sizeOptions = byId("size-options");
+    const sizeRow = byId("size-row");
+    const sizeError = byId("size-error");
+    const addButton = byId("add-to-bag");
+    const bagButtons = document.querySelectorAll("[data-open-bag]");
+    const bag = new Map();
+
+    let activeFilter = "";
+    let activeProduct;
+    let selectedColor = "";
+    let selectedSize = "";
+    let addedTimer;
+
+    const money = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    });
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function button(text, className) {
+      const node = element("button", text, className);
+      node.type = "button";
+      return node;
+    }
+
+    function swatch(color) {
+      const node = element("span", undefined, "swatch");
+      node.style.setProperty("--swatch", palette[color] ?? extraSwatches[color]);
+      node.setAttribute("aria-hidden", "true");
+      return node;
+    }
+
+    function setFilter(color) {
+      activeFilter = activeFilter === color ? "" : color;
+      for (const option of colorWall.children) {
+        option.setAttribute("aria-pressed", String(option.dataset.color === activeFilter));
+      }
+      byId("filter-note").hidden = !activeFilter;
+      byId("filter-label").textContent = activeFilter ? `Showing: ${activeFilter}` : "";
+      for (const tile of productGrid.children) {
+        const product = products.find((item) => item.id === tile.dataset.product);
+        tile.hidden = Boolean(activeFilter && !product.colors.includes(activeFilter));
+      }
+    }
+
+    for (const color of Object.keys(palette)) {
+      const option = button(undefined, "wall-button");
+      option.dataset.color = color;
+      option.setAttribute("aria-pressed", "false");
+      option.append(swatch(color), element("span", color));
+      option.addEventListener("click", () => setFilter(color));
+      colorWall.append(option);
+    }
+
+    byId("clear-filter").addEventListener("click", () => {
+      const selected = colorWall.querySelector('[aria-pressed="true"]');
+      setFilter("");
+      selected?.focus();
+    });
+
+    for (const product of products) {
+      const tile = button(undefined, "tile");
+      tile.dataset.product = product.id;
+      const photo = element("img");
+      photo.src = product.img;
+      photo.alt = "";
+      photo.loading = "lazy";
+
+      const info = element("span", undefined, "tile-info");
+      const name = element("span", `${product.name}, ${product.colorway}`, "tile-name");
+      const meta = element("span", undefined, "tile-meta");
+      meta.append(
+        element("span", money.format(product.price)),
+        element("span", `+ ${product.colors.length - 1} Colors`, "small")
+      );
+      info.append(name, meta);
+      tile.append(photo, info);
+      tile.addEventListener("click", () => openProduct(product));
+      productGrid.append(tile);
+    }
+
+    function renderMeasurements(measurements) {
+      const container = byId("measurement-data");
+      if (measurements.line) {
+        container.replaceChildren(element("p", measurements.line));
+        return;
+      }
+
+      const rows = Object.entries(measurements);
+      const columns = Object.keys(rows[0][1]);
+      const table = element("table");
+      table.setAttribute("aria-labelledby", "measurements-title");
+      const header = table.createTHead().insertRow();
+      for (const label of ["Size", ...columns]) {
+        const cell = element("th", label);
+        cell.scope = "col";
+        header.append(cell);
+      }
+
+      const body = table.createTBody();
+      for (const [size, values] of rows) {
+        const row = body.insertRow();
+        const label = element("th", size);
+        label.scope = "row";
+        row.append(label);
+        for (const column of columns) row.insertCell().textContent = values[column];
+      }
+      container.replaceChildren(table);
+    }
+
+    function updatePressed(group, value) {
+      for (const option of group.children) {
+        option.setAttribute("aria-pressed", String(option.value === value));
+      }
+    }
+
+    function updateProductTitle() {
+      const displayColor = selectedColor === activeProduct.colors[0]
+        ? activeProduct.colorway
+        : selectedColor;
+      byId("product-title").textContent = `${activeProduct.name}, ${displayColor}`;
+      updatePressed(colorOptions, selectedColor);
+    }
+
+    function showSizeError(show) {
+      sizeRow.classList.toggle("invalid", show);
+      sizeError.hidden = !show;
+      if (show) sizeRow.setAttribute("aria-describedby", "size-error");
+      else sizeRow.removeAttribute("aria-describedby");
+    }
+
+    function resetAddButton() {
+      clearTimeout(addedTimer);
+      addButton.textContent = "Add to Bag";
+    }
+
+    function openProduct(product) {
+      activeProduct = product;
+      selectedColor = activeFilter || product.colors[0];
+      selectedSize = product.sizes.length === 1 && !product.soldOut.includes(product.sizes[0])
+        ? product.sizes[0]
+        : "";
+      resetAddButton();
+      showSizeError(false);
+
+      const image = byId("product-image");
+      image.src = product.img;
+      image.alt = `${product.name} photographed in ${product.colorway}`;
+      byId("product-price").textContent = money.format(product.price);
+      byId("model-note").textContent = product.modelNote;
+      byId("fit-tip").textContent = product.fitTip;
+      byId("fabric").textContent = product.fabric;
+
+      colorOptions.replaceChildren();
+      for (const color of product.colors) {
+        const option = button(undefined, "button chip");
+        option.value = color;
+        option.append(swatch(color), element("span", color));
+        option.addEventListener("click", () => {
+          selectedColor = color;
+          updateProductTitle();
+          resetAddButton();
+        });
+        colorOptions.append(option);
+      }
+      updateProductTitle();
+
+      sizeOptions.replaceChildren();
+      for (const size of product.sizes) {
+        const option = button(size, "button size");
+        option.value = size;
+        option.disabled = product.soldOut.includes(size);
+        if (option.disabled) option.setAttribute("aria-label", `${size}, sold out`);
+        option.addEventListener("click", () => {
+          selectedSize = size;
+          updatePressed(sizeOptions, selectedSize);
+          showSizeError(false);
+          resetAddButton();
+        });
+        sizeOptions.append(option);
+      }
+      updatePressed(sizeOptions, selectedSize);
+      renderMeasurements(product.measurements);
+      productView.showModal();
+      productView.scrollTop = 0;
+    }
+
+    function updateBagCount() {
+      const count = Array.from(bag.values()).reduce((sum, item) => sum + item.quantity, 0);
+      for (const control of bagButtons) control.textContent = `Bag (${count})`;
+    }
+
+    function renderBag() {
+      const list = byId("bag-list");
+      let subtotal = 0;
+      list.replaceChildren();
+
+      for (const [key, item] of bag) {
+        const { product, color, size, quantity } = item;
+        const linePrice = product.price * quantity;
+        subtotal += linePrice;
+        const row = element("li", undefined, "bag-entry");
+        const photo = element("img");
+        photo.src = product.img;
+        photo.alt = "";
+        const details = element("div");
+        const title = `${product.name}, ${color}`;
+        const remove = button("Remove", "text-button small");
+        remove.setAttribute("aria-label", `Remove ${title}, ${size}`);
+        remove.addEventListener("click", () => {
+          bag.delete(key);
+          updateBagCount();
+          renderBag();
+          (list.querySelector("button") || byId("close-bag")).focus();
+        });
+        details.append(
+          element("p", title),
+          element("p", `${size} · Qty ${quantity} · ${money.format(linePrice)}`, "small"),
+          remove
+        );
+        row.append(photo, details);
+        list.append(row);
+      }
+
+      list.hidden = bag.size === 0;
+      byId("bag-empty").hidden = bag.size > 0;
+      byId("bag-total").hidden = bag.size === 0;
+      byId("bag-subtotal").textContent = money.format(subtotal);
+    }
+
+    addButton.addEventListener("click", () => {
+      if (activeProduct.sizes.length && !selectedSize) {
+        showSizeError(true);
+        sizeOptions.querySelector("button:not(:disabled)")?.focus();
+        return;
+      }
+
+      const key = JSON.stringify([activeProduct.id, selectedColor, selectedSize]);
+      const item = bag.get(key);
+      if (item) {
+        item.quantity += 1;
+      } else {
+        bag.set(key, {
+          product: activeProduct,
+          color: selectedColor,
+          size: selectedSize,
+          quantity: 1
+        });
+      }
+      updateBagCount();
+      clearTimeout(addedTimer);
+      addButton.textContent = "Added";
+      addedTimer = setTimeout(resetAddButton, 1400);
+    });
+
+    byId("back-to-shop").addEventListener("click", () => productView.close());
+    productView.addEventListener("close", resetAddButton);
+
+    for (const control of bagButtons) {
+      control.addEventListener("click", () => {
+        renderBag();
+        bagView.showModal();
+      });
+    }
+    byId("close-bag").addEventListener("click", () => bagView.close());
+
+    byId("newsletter").addEventListener("submit", (event) => {
+      event.preventDefault();
+      event.currentTarget.reset();
+      byId("newsletter-status").textContent = "Thanks for joining!";
+    });
+  </script>
+</body>
+</html>
