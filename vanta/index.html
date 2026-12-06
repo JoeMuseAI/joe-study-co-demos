@@ -1,1 +1,263 @@
-placeholder
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA S — Electric Sports Coupe</title>
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --panel:#101012;
+    --text:#f4f4f2;
+    --muted:#a7a7a2;
+    --faint:#6d6d68;
+    --accent:#ff7a1a;
+    --line:rgba(255,255,255,.13);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  img{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:absolute;top:0;left:0;right:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 40px;
+  }
+  .wordmark{
+    font-size:19px;font-weight:700;letter-spacing:.42em;
+  }
+  .nav-links{display:flex;gap:36px;font-size:14px;color:var(--muted);}
+  .nav-links a:hover{color:var(--text);}
+  .btn{
+    display:inline-block;
+    background:var(--accent);color:#14100c;
+    font-size:14px;font-weight:600;letter-spacing:.02em;
+    padding:11px 26px;border-radius:999px;border:0;cursor:pointer;
+  }
+  .btn:hover{background:#ff8c3d;}
+  nav .btn{padding:9px 22px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero img.bg{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:center 62%;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(to bottom,rgba(10,10,11,.55),rgba(10,10,11,0) 34%);
+  }
+  .hero-copy{position:relative;z-index:2;padding:118px 24px 0;}
+  .hero-copy .model{
+    font-size:15px;letter-spacing:.5em;color:var(--accent);
+    text-transform:uppercase;font-weight:600;margin-bottom:14px;
+    text-indent:.5em;
+  }
+  .hero-copy h1{
+    font-size:clamp(56px,10vw,116px);
+    font-weight:700;letter-spacing:.06em;line-height:1;
+  }
+  .hero-copy .line{
+    margin-top:18px;font-size:clamp(17px,2.2vw,21px);color:#e8e8e4;
+  }
+  .hero-copy .price{
+    margin-top:10px;font-size:15px;color:var(--muted);letter-spacing:.04em;
+  }
+  .hero-copy .price strong{color:var(--text);font-weight:600;}
+
+  /* ---------- Stats ---------- */
+  .stats{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    display:flex;justify-content:center;
+    max-width:1080px;margin:0 auto;width:100%;
+  }
+  .stat{
+    flex:1;text-align:center;padding:38px 12px 34px;
+  }
+  .stat + .stat{border-left:1px solid var(--line);}
+  .stat .num{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.01em;line-height:1;}
+  .stat .num span{font-size:.42em;font-weight:600;color:var(--muted);letter-spacing:.02em;}
+  .stat .label{margin-top:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+  /* ---------- Sections ---------- */
+  section.block{max-width:1080px;margin:0 auto;padding:96px 40px 0;}
+  .kicker{
+    font-size:13px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:16px;
+  }
+  h2{font-size:clamp(30px,4.4vw,44px);font-weight:700;letter-spacing:-.01em;line-height:1.12;max-width:640px;}
+  .section-sub{margin-top:14px;color:var(--muted);font-size:17px;max-width:560px;}
+
+  .interior-photo{margin-top:44px;border-radius:6px;overflow:hidden;}
+  .interior-photo img{width:100%;height:auto;}
+
+  .features{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:40px;
+    margin-top:48px;
+  }
+  .feature{border-top:2px solid var(--accent);padding-top:18px;}
+  .feature h3{font-size:18px;font-weight:600;margin-bottom:8px;}
+  .feature p{font-size:15px;color:var(--muted);}
+
+  /* ---------- Specs ---------- */
+  .specs{
+    margin-top:44px;border-top:1px solid var(--line);
+  }
+  .spec-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:24px;
+    padding:17px 2px;border-bottom:1px solid var(--line);
+  }
+  .spec-row .k{font-size:15px;color:var(--muted);}
+  .spec-row .v{font-size:16px;font-weight:600;text-align:right;white-space:nowrap;}
+
+  /* ---------- Reserve ---------- */
+  .reserve{
+    margin-top:110px;
+    border-top:1px solid var(--line);
+    text-align:center;padding:88px 24px 96px;
+    background:var(--panel);
+  }
+  .reserve .model{font-size:14px;letter-spacing:.5em;text-indent:.5em;color:var(--accent);text-transform:uppercase;font-weight:600;margin-bottom:14px;}
+  .reserve h2{margin:0 auto;}
+  .reserve .rprice{margin-top:16px;font-size:17px;color:var(--muted);}
+  .reserve .rprice strong{color:var(--text);}
+  .reserve .btn{margin-top:32px;padding:15px 46px;font-size:16px;}
+  .reserve .note{margin-top:18px;font-size:13px;color:var(--faint);}
+
+  footer{
+    padding:30px 40px 36px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:13px;color:var(--faint);
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width:640px){
+    nav{padding:18px 20px;}
+    .nav-links{display:none;}
+    .hero{min-height:0;}
+    .hero::after{display:none;}
+    .hero-copy{order:1;padding-top:104px;}
+    .hero-copy .model{letter-spacing:.3em;text-indent:.3em;}
+    .hero img.bg{
+      order:2;
+      position:relative;inset:auto;
+      width:100%;height:auto;object-fit:contain;
+      margin-top:40px;
+    }
+    section.block{padding:72px 20px 0;}
+    .features{grid-template-columns:1fr;gap:30px;}
+    .stat{padding:28px 6px 24px;}
+    .spec-row .v{white-space:normal;}
+    footer{padding:26px 20px 32px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wordmark">VANTA</div>
+  <div class="nav-links">
+    <a href="#interior">Interior</a>
+    <a href="#specs">Specs</a>
+    <a href="#reserve">Reserve</a>
+  </div>
+  <a class="btn" href="#reserve">Reserve</a>
+</nav>
+
+<header class="hero">
+  <img class="bg" src="hero.webp" alt="VANTA S matte black electric coupe in a dark studio, front three quarter view with a full width LED light bar">
+  <div class="hero-copy">
+    <div class="model">Electric sports coupe</div>
+    <h1>VANTA&nbsp;S</h1>
+    <p class="line">Silence, at 168 mph.</p>
+    <p class="price">From <strong>$58,900</strong></p>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <div class="num">410 <span>mi</span></div>
+    <div class="label">Range</div>
+  </div>
+  <div class="stat">
+    <div class="num">3.1 <span>s</span></div>
+    <div class="label">0–60 mph</div>
+  </div>
+  <div class="stat">
+    <div class="num">168 <span>mph</span></div>
+    <div class="label">Top speed</div>
+  </div>
+</div>
+
+<section class="block" id="interior">
+  <div class="kicker">Interior</div>
+  <h2>One screen. The whole dash.</h2>
+  <p class="section-sub">No center stack, no cluster of dials. A single curved display runs the full width of the cabin, lit by one line of light.</p>
+  <div class="interior-photo">
+    <img src="interior.webp" alt="VANTA S cabin at night, full width curved display and an orange ambient light strip across the dash">
+  </div>
+  <div class="features">
+    <div class="feature">
+      <h3>Full width curved display</h3>
+      <p>Speed, navigation and charge state in one unbroken sweep, readable at a glance from the driver&rsquo;s seat.</p>
+    </div>
+    <div class="feature">
+      <h3>One line of light</h3>
+      <p>An ambient strip runs the width of the dash and doors, warm orange by default and dimmed to near nothing on night drives.</p>
+    </div>
+    <div class="feature">
+      <h3>Four proper seats</h3>
+      <p>Black leather with contrast stitching, front and rear. The back seat holds two adults, not two apologies.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="specs">
+  <div class="kicker">Specs</div>
+  <h2>The numbers, all of them.</h2>
+  <div class="specs">
+    <div class="spec-row"><div class="k">Price</div><div class="v">From $58,900</div></div>
+    <div class="spec-row"><div class="k">Range</div><div class="v">410 mi</div></div>
+    <div class="spec-row"><div class="k">0–60 mph</div><div class="v">3.1 s</div></div>
+    <div class="spec-row"><div class="k">Top speed</div><div class="v">168 mph</div></div>
+    <div class="spec-row"><div class="k">Power</div><div class="v">670 hp</div></div>
+    <div class="spec-row"><div class="k">Drivetrain</div><div class="v">Dual motor, all wheel drive</div></div>
+    <div class="spec-row"><div class="k">Fast charging</div><div class="v">350 kW DC</div></div>
+    <div class="spec-row"><div class="k">Charge time, 10 to 80%</div><div class="v">18 min</div></div>
+    <div class="spec-row"><div class="k">Display</div><div class="v">Full width curved display</div></div>
+    <div class="spec-row"><div class="k">Seats</div><div class="v">4</div></div>
+    <div class="spec-row"><div class="k">Battery warranty</div><div class="v">8 years</div></div>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <div class="model">Vanta S</div>
+  <h2>Reserve yours.</h2>
+  <p class="rprice">From <strong>$58,900</strong> &middot; 410 miles of range &middot; 670 hp</p>
+  <a class="btn" href="#reserve">Reserve</a>
+  <p class="note">Reservations are fully refundable until your build is confirmed.</p>
+</section>
+
+<footer>
+  <div>&copy; 2026 VANTA</div>
+  <div>VANTA is a fictional marque. This page is a design draft.</div>
+</footer>
+
+</body>
+</html>
