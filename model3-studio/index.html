@@ -1,1 +1,656 @@
-placeholder
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model 3 Interior Studio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0b0c0e; color: #f2f3f5; overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { height: 100dvh; display: flex; flex-direction: column; }
+  #topbar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: #0b0c0e;
+  }
+  #topbar .title { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  #topbar .sub { font-size: 11px; color: #9aa0a8; margin-top: 1px; }
+  #resetBtn {
+    min-height: 40px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: #232529; color: #f2f3f5; border: 1px solid #34373e; cursor: pointer;
+  }
+  #resetBtn:active { background: #31343b; }
+  #viewer {
+    flex: 1 1 auto; position: relative; min-height: 0; overflow: hidden;
+    background: radial-gradient(130% 95% at 50% 18%, #2b2f36 0%, #17191d 55%, #0b0c0f 100%);
+  }
+  #viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #loader {
+    position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
+    align-items: center; justify-content: center; background: rgba(10,11,13,0.72); z-index: 5;
+    font-size: 15px; color: #d7dade; text-align: center; padding: 20px;
+  }
+  #loader .bar { width: min(260px, 70vw); height: 6px; border-radius: 3px; background: #26282e; overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 0%; background: #e8e9eb; border-radius: 3px; transition: width 0.2s; }
+  #hint {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4;
+    font-size: 12px; color: rgba(240,242,245,0.85); background: rgba(12,13,15,0.55);
+    padding: 6px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  }
+  #panel {
+    flex: 0 0 auto; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: #101114; border-top: 1px solid #26282e; padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  .sec { margin-bottom: 14px; }
+  .sec h3 { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8b9097; margin: 2px 2px 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    min-height: 46px; padding: 10px 14px; border-radius: 12px; font-size: 15px;
+    background: #1d1f24; color: #eceef1; border: 1px solid #2c2f36; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; user-select: none;
+  }
+  .btn:active { background: #26282e; }
+  .btn.on { background: #e9eaec; color: #101114; border-color: #e9eaec; font-weight: 600; }
+  .btn .dot { width: 8px; height: 8px; border-radius: 50%; background: #565b63; flex: 0 0 auto; }
+  .btn.on .dot { background: #1d7a35; }
+  .swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; cursor: pointer; padding: 2px; }
+  .swatch .chip { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #34373e; box-shadow: inset 0 -8px 14px rgba(0,0,0,0.35), inset 0 6px 10px rgba(255,255,255,0.25); }
+  .swatch.on .chip { border-color: #f2f3f5; }
+  .swatch span { font-size: 11px; color: #b9bdc4; }
+  .swatch.on span { color: #f2f3f5; font-weight: 600; }
+  .seg { display: flex; background: #1d1f24; border: 1px solid #2c2f36; border-radius: 12px; overflow: hidden; }
+  .seg button { flex: 1; min-height: 46px; padding: 10px 18px; background: none; border: none; color: #eceef1; font-size: 15px; cursor: pointer; }
+  .seg button.on { background: #e9eaec; color: #101114; font-weight: 600; }
+  .lightrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #lightColor { width: 52px; height: 46px; border: 1px solid #2c2f36; border-radius: 12px; background: #1d1f24; padding: 4px; cursor: pointer; }
+  #lightLevel { flex: 1 1 140px; height: 46px; accent-color: #e9eaec; }
+  .note { font-size: 11px; color: #7d828a; margin-top: 6px; line-height: 1.45; }
+  #credits { font-size: 11px; color: #7d828a; line-height: 1.55; border-top: 1px solid #22242a; padding-top: 10px; }
+  #credits b { color: #a9adb5; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div>
+      <div class="title">Model 3 Interior Studio</div>
+      <div class="sub">Tesla Model 3 · 2018 · classic generation</div>
+    </div>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <div id="viewer">
+    <div id="loader"><div>Loading the Model 3</div><div class="bar"><i id="loadFill"></i></div><div id="loadPct">0%</div></div>
+    <div id="hint">Drag to spin · Pinch to zoom</div>
+  </div>
+  <div id="panel">
+    <div class="sec">
+      <h3>Views</h3>
+      <div class="row" id="viewRow">
+        <button class="btn view on" data-view="exterior" type="button">Exterior</button>
+        <button class="btn view" data-view="side" type="button">Side</button>
+        <button class="btn view" data-view="driver" type="button">Driver seat</button>
+        <button class="btn view" data-view="rear" type="button">Rear seats</button>
+        <button class="btn view" data-view="frunk" type="button">Under hood</button>
+        <button class="btn view" data-view="cargo" type="button">Rear cargo</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Panels</h3>
+      <div class="row" id="panelRow">
+        <button class="btn panelBtn" data-panel="doorFL" type="button"><span class="dot"></span>Driver door</button>
+        <button class="btn panelBtn" data-panel="doorFR" type="button"><span class="dot"></span>Passenger door</button>
+        <button class="btn panelBtn" data-panel="doorRL" type="button"><span class="dot"></span>Rear left</button>
+        <button class="btn panelBtn" data-panel="doorRR" type="button"><span class="dot"></span>Rear right</button>
+        <button class="btn panelBtn" data-panel="frunk" type="button"><span class="dot"></span>Frunk</button>
+        <button class="btn panelBtn" data-panel="trunk" type="button"><span class="dot"></span>Trunk</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Paint</h3>
+      <div class="row" id="paintRow">
+        <button class="swatch on" data-paint="red" type="button"><span class="chip" style="background: radial-gradient(circle at 32% 30%, #c22333, #7d0f1c 70%)"></span><span>Red Multi Coat</span></button>
+        <button class="swatch" data-paint="silver" type="button"><span class="chip" style="background: radial-gradient(circle at 32% 30%, #e8e9ec, #9ea3ab 70%)"></span><span>Silver Metallic</span></button>
+        <button class="swatch" data-paint="blue" type="button"><span class="chip" style="background: radial-gradient(circle at 32% 30%, #2c4a9e, #101f4b 70%)"></span><span>Deep Blue</span></button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Seats</h3>
+      <div class="seg" id="seatSeg">
+        <button class="on" data-seats="white" type="button">White</button>
+        <button data-seats="black" type="button">Black</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Cabin light</h3>
+      <div class="lightrow">
+        <input id="lightColor" type="color" value="#ffd9a0">
+        <input id="lightLevel" type="range" min="0" max="100" value="70">
+        <button class="btn" id="lightOff" type="button">Off</button>
+      </div>
+      <div class="note">The ambient strip is a retrofit add on. The 2018 car did not ship with one from the factory.</div>
+    </div>
+    <div class="sec">
+      <h3>Backdrop</h3>
+      <div class="seg" id="bgSeg">
+        <button class="on" data-bg="studio" type="button">Studio</button>
+        <button data-bg="city" type="button">City night</button>
+      </div>
+    </div>
+    <div id="credits">
+      <b>Credits.</b> Car model: “Tesla Model 3 (2018)”, shared on Sketchfab under
+      <b>CC BY 4.0</b>, prepared for the web with Blender and glTF Transform.
+      Viewer built with three.js (MIT). Touchscreen graphic, ambient strip, cargo light and studio are original additions for this demo.
+      Not affiliated with Tesla, Inc.
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
+
+const viewer = document.getElementById('viewer');
+const loaderEl = document.getElementById('loader');
+const loadFill = document.getElementById('loadFill');
+const loadPct = document.getElementById('loadPct');
+const hint = document.getElementById('hint');
+
+const STILL = new URLSearchParams(location.search).has('still');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(STILL ? 1 : Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+viewer.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.03, 120);
+camera.position.set(3.4, 1.5, -4.2);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 2.1;
+controls.maxDistance = 11;
+controls.maxPolarAngle = 1.52;
+controls.target.set(0, 0.5, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(4.5, 7.5, -2.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -4.2; key.shadow.camera.right = 4.2;
+key.shadow.camera.top = 4.2; key.shadow.camera.bottom = -4.2;
+key.shadow.camera.near = 1; key.shadow.camera.far = 22;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfd4ff, 0.9);
+rim.position.set(-5, 3.5, 4.5);
+scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1c1f, 0.35));
+
+// ground disc with soft radial falloff
+function groundTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 40, 256, 256, 256);
+  grad.addColorStop(0, '#26292f'); grad.addColorStop(0.55, '#191b1f'); grad.addColorStop(1, '#0b0c0f');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(17, 48),
+  new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: 0.96, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+// soft contact blob under the car
+function blobTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 64, 6, 128, 64, 120);
+  grad.addColorStop(0, 'rgba(0,0,0,0.62)'); grad.addColorStop(0.7, 'rgba(0,0,0,0.28)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad; g.save(); g.translate(128, 64); g.scale(1, 0.5); g.translate(-128, -128);
+  g.fillRect(0, 0, 256, 256); g.restore();
+  return new THREE.CanvasTexture(c);
+}
+const blob = new THREE.Mesh(
+  new THREE.PlaneGeometry(5.9, 3.1),
+  new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false })
+);
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.002; blob.renderOrder = 1;
+scene.add(blob);
+
+// ---------- touchscreen graphic ----------
+function screenTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b0e13'; g.fillRect(0, 0, 1024, 640);
+  // left: car viz panel
+  g.fillStyle = '#11151c'; g.fillRect(0, 0, 400, 640);
+  g.strokeStyle = '#3d4654'; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath(); // simple sedan side profile
+  g.moveTo(38, 400); g.lineTo(80, 396); g.quadraticCurveTo(120, 330, 205, 322);
+  g.quadraticCurveTo(245, 268, 320, 266); g.quadraticCurveTo(366, 268, 384, 330);
+  g.quadraticCurveTo(392, 366, 390, 398); g.lineTo(352, 402);
+  g.stroke();
+  g.fillStyle = '#1c222c';
+  g.beginPath(); g.arc(112, 404, 27, 0, 7); g.fill();
+  g.beginPath(); g.arc(322, 404, 27, 0, 7); g.fill();
+  g.strokeStyle = '#59637a'; g.lineWidth = 4;
+  g.beginPath(); g.arc(112, 404, 27, 0, 7); g.stroke();
+  g.beginPath(); g.arc(322, 404, 27, 0, 7); g.stroke();
+  g.fillStyle = '#e8ecf2'; g.font = '700 92px system-ui, sans-serif'; g.fillText('62', 60, 150);
+  g.font = '500 30px system-ui, sans-serif'; g.fillStyle = '#9fb0c3'; g.fillText('MPH', 190, 150);
+  g.font = '500 26px system-ui, sans-serif'; g.fillText('P R N D', 60, 205);
+  g.fillStyle = '#39d353'; g.fillRect(60, 470, 250, 16);
+  g.fillStyle = '#242a33'; g.fillRect(310, 470, 40, 16);
+  g.fillStyle = '#9fb0c3'; g.font = '500 24px system-ui, sans-serif'; g.fillText('218 mi', 60, 528);
+  // right: map-ish panel
+  g.strokeStyle = '#1d2735'; g.lineWidth = 10;
+  for (let x = 440; x < 1024; x += 72) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 60, 560); g.stroke(); }
+  for (let y = 20; y < 580; y += 72) { g.beginPath(); g.moveTo(400, y); g.lineTo(1024, y + 26); g.stroke(); }
+  g.strokeStyle = '#3f8cff'; g.lineWidth = 9; g.beginPath();
+  g.moveTo(470, 540); g.quadraticCurveTo(640, 380, 700, 300); g.quadraticCurveTo(760, 220, 930, 130); g.stroke();
+  g.fillStyle = '#3f8cff'; g.beginPath(); g.arc(700, 300, 13, 0, 7); g.fill();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(700, 300, 6, 0, 7); g.fill();
+  g.fillStyle = 'rgba(10,13,18,0.85)'; g.fillRect(430, 24, 330, 58);
+  g.fillStyle = '#e8ecf2'; g.font = '600 27px system-ui, sans-serif'; g.fillText('Winnetka Ave', 452, 62);
+  // bottom dock
+  g.fillStyle = '#12161d'; g.fillRect(0, 560, 1024, 80);
+  const labels = ['72°', 'Music', 'Phone', 'Nav', 'Fan', 'Apps'];
+  labels.forEach((t, i) => {
+    g.fillStyle = i === 0 ? '#e8ecf2' : '#8b98ab';
+    g.font = '600 25px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(t, 90 + i * 168, 610); g.textAlign = 'left';
+  });
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+  return t;
+}
+
+// ---------- city backdrop ----------
+function cityTexture() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 1024);
+  sky.addColorStop(0, '#060a18'); sky.addColorStop(0.52, '#131c33'); sky.addColorStop(0.62, '#3a2b3f'); sky.addColorStop(0.68, '#0c0d12'); sky.addColorStop(1, '#050506');
+  g.fillStyle = sky; g.fillRect(0, 0, 2048, 1024);
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.6) + ')';
+    g.fillRect(Math.random() * 2048, Math.random() * 430, 2, 2);
+  }
+  const horizon = 660;
+  let x = 0;
+  while (x < 2048) {
+    const w = 40 + Math.random() * 110, h = 90 + Math.random() * 300;
+    g.fillStyle = '#04060a'; g.fillRect(x, horizon - h, w, h + 40);
+    for (let wy = horizon - h + 12; wy < horizon - 14; wy += 16) {
+      for (let wx = x + 7; wx < x + w - 9; wx += 13) {
+        if (Math.random() < 0.36) {
+          g.fillStyle = Math.random() < 0.75 ? 'rgba(255,196,110,0.9)' : 'rgba(170,210,255,0.9)';
+          g.fillRect(wx, wy, 5, 7);
+        }
+      }
+    }
+    x += w + 4 + Math.random() * 22;
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const cityTex = cityTexture();
+
+// ---------- car ----------
+const PAINTS = {
+  red:    { color: 0x8f1220, rough: 0.30 },
+  silver: { color: 0xb9bdc4, rough: 0.34 },
+  blue:   { color: 0x16265e, rough: 0.30 }
+};
+const panels = {};   // name -> {group, axis, sign, openAngle, angle, target, btn}
+let paintMats = [], seatMats = [], trimMats = [], glassMats = [];
+let cabinLight, stripMat, cargoLight, cargoFixture;
+let carRoot = null, FRONT = -1, DRIVER_X = -0.42;
+
+function makeHinge(node, axis, sign, openDeg) {
+  const pivot = new THREE.Group();
+  pivot.name = 'hinge_' + node.name;
+  const parent = node.parent;
+  parent.updateWorldMatrix(true, false);
+  const wp = new THREE.Vector3(); node.getWorldPosition(wp);
+  pivot.position.copy(carRoot.worldToLocal(wp.clone()));
+  carRoot.add(pivot);
+  pivot.attach(node);
+  return { group: pivot, axis, sign, openAngle: THREE.MathUtils.degToRad(openDeg), angle: 0, target: 0 };
+}
+
+const manager = new THREE.LoadingManager();
+manager.onProgress = (u, done, total) => {
+  const p = total ? Math.round(done / total * 100) : 0;
+  loadFill.style.width = p + '%'; loadPct.textContent = p + '%';
+};
+const gltfLoader = new GLTFLoader(manager);
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+gltfLoader.load('model3_web.glb', (gltf) => {
+  carRoot = new THREE.Group();
+  const model = gltf.scene;
+  carRoot.add(model);
+  scene.add(carRoot);
+
+  // normalize: real length 4.694 m, ground at y=0, centered
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const length = Math.max(size.x, size.z);
+  const s = 4.694 / length;
+  model.scale.setScalar(s);
+  const box2 = new THREE.Box3().setFromObject(model);
+  const c2 = box2.getCenter(new THREE.Vector3());
+  model.position.x -= c2.x; model.position.z -= c2.z; model.position.y -= box2.min.y;
+  carRoot.updateMatrixWorld(true);
+
+  const wpOf = (name) => {
+    const n = model.getObjectByName(name); if (!n) return null;
+    const v = new THREE.Vector3(); n.getWorldPosition(v); return v;
+  };
+  const bonnetP = wpOf('bonnet_dummy'), bootP = wpOf('boot_dummy'), steerP = wpOf('steering_dummy');
+  if (bonnetP && bootP) FRONT = Math.sign(bootP.z - bonnetP.z) * -1 * -1; // front is bonnet side
+  if (bonnetP) FRONT = bonnetP.z < 0 ? -1 : 1;
+  if (steerP) DRIVER_X = steerP.x;
+
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => { if (m) m.userData.meshName = o.name; });
+    }
+  });
+
+  // material groups by name
+  const seen = new Set();
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (!m || seen.has(m)) return; seen.add(m);
+      const n = m.name || '';
+      if (n.startsWith('primary')) paintMats.push(m);
+      else if (n.startsWith('Seat_Leather')) seatMats.push(m);
+      else if (n.startsWith('Putih')) trimMats.push(m);
+      else if (n.startsWith('glass')) glassMats.push(m);
+      else if (n === 'LCDs.0') { m.userData.isScreen = true; }
+      else if (/front_light/.test(n)) { m.emissive = new THREE.Color(0xcfe2ff); m.emissiveIntensity = 0.55; }
+      else if (/rear_light|breaklight|tembus_red|satin_red/.test(n)) { m.emissive = new THREE.Color(0xd21f26); m.emissiveIntensity = 0.5; }
+    });
+  });
+
+  // paint: clearcoat physical
+  paintMats = paintMats.map((old) => {
+    const p = new THREE.MeshPhysicalMaterial({
+      color: PAINTS.red.color, metalness: 0.25, roughness: PAINTS.red.rough,
+      clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.05,
+      map: old.map || null, normalMap: old.normalMap || null
+    });
+    model.traverse((o) => { if (o.isMesh) {
+      if (Array.isArray(o.material)) o.material = o.material.map((x) => x === old ? p : x);
+      else if (o.material === old) o.material = p;
+    }});
+    return p;
+  });
+
+  // glass: tinted physical, both sides, no depth write
+  glassMats = glassMats.map((old) => {
+    const gm = new THREE.MeshPhysicalMaterial({
+      color: 0x11161c, metalness: 0, roughness: 0.06,
+      transparent: true, opacity: 0.62, envMapIntensity: 1.6,
+      side: THREE.DoubleSide, depthWrite: false
+    });
+    model.traverse((o) => { if (o.isMesh) {
+      const swap = (x) => x === old ? gm : x;
+      if (Array.isArray(o.material)) o.material = o.material.map(swap);
+      else if (o.material === old) { o.material = gm; o.castShadow = false; o.renderOrder = 4; }
+    }});
+    return gm;
+  });
+
+  // touchscreen
+  const screenTex = screenTexture();
+  model.traverse((o) => {
+    if (o.isMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (mats.some((m) => m && m.userData.isScreen)) {
+        o.material = new THREE.MeshBasicMaterial({ map: screenTex });
+        o.castShadow = false;
+      }
+    }
+  });
+
+  // hinges (axes/signs verified against Blender proof render)
+  const hingeDefs = [
+    ['doorFL', 'door_lf_dummy', 'y', +1, 62],
+    ['doorFR', 'door_rf_dummy', 'y', -1, 62],
+    ['doorRL', 'door_lr_dummy', 'y', +1, 58],
+    ['doorRR', 'door_rr_dummy', 'y', -1, 58],
+    ['frunk', 'bonnet_dummy', 'x', +1, 42],
+    ['trunk', 'boot_dummy', 'x', -1, 46]
+  ];
+  hingeDefs.forEach(([keyName, nodeName, axis, sign, deg]) => {
+    const node = model.getObjectByName(nodeName);
+    if (node) panels[keyName] = makeHinge(node, axis, sign, deg);
+  });
+
+  // cabin light + retrofit strip placed from the dash bounds
+  cabinLight = new THREE.PointLight(0xffd9a0, 0, 3.2, 1.6);
+  cabinLight.position.set(0, 1.14, 0.12);
+  carRoot.add(cabinLight);
+  let dashBox = null;
+  model.traverse((o) => {
+    if (o.isMesh && /texture_Leather/.test(o.name)) {
+      const b = new THREE.Box3().setFromObject(o);
+      dashBox = dashBox ? dashBox.union(b) : b;
+    }
+  });
+  stripMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffd9a0, emissiveIntensity: 0 });
+  if (dashBox) {
+    const dc = dashBox.getCenter(new THREE.Vector3());
+    const strip = new THREE.Mesh(new THREE.BoxGeometry((dashBox.max.x - dashBox.min.x) * 0.94, 0.014, 0.006), stripMat);
+    strip.position.set(dc.x, dc.y + 0.015, dashBox.max.z + 0.004);
+    carRoot.add(strip);
+  }
+
+  // trunk cargo light: fixture on the body lip + point light, follows trunk angle
+  cargoFixture = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.012, 0.035),
+    new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 0 })
+  );
+  cargoFixture.position.set(0, 1.0, FRONT * -1.62);
+  carRoot.add(cargoFixture);
+  cargoLight = new THREE.PointLight(0xfff2d8, 0, 1.7, 1.8);
+  cargoLight.position.set(0, 0.9, FRONT * -1.85);
+  carRoot.add(cargoLight);
+
+  loaderEl.style.display = 'none';
+  applyPaint('red'); applySeats('white'); applyCabinLight();
+  goView('exterior', true);
+  if (STILL) {
+    window.__step = (n) => { for (let i = 0; i < n; i++) tick(1 / 30); };
+    window.__step(12);
+    window.__ready = true;
+  }
+}, undefined, (err) => {
+  loadPct.textContent = 'Could not load the model. Check your connection and reload.';
+  console.error(err);
+});
+
+// ---------- state + UI ----------
+const state = { paint: 'red', seats: 'white', lightOn: false, lightColor: '#ffd9a0', lightLevel: 70, view: 'exterior' };
+
+function applyPaint(name2) {
+  state.paint = name2;
+  paintMats.forEach((m) => { m.color.setHex(PAINTS[name2].color); m.roughness = PAINTS[name2].rough; });
+  document.querySelectorAll('#paintRow .swatch').forEach((b) => b.classList.toggle('on', b.dataset.paint === name2));
+}
+function applySeats(name2) {
+  state.seats = name2;
+  const tint = name2 === 'white' ? 0xffffff : 0x17181b;
+  seatMats.forEach((m) => m.color.setHex(tint));
+  trimMats.forEach((m) => m.color.setHex(name2 === 'white' ? 0xffffff : 0x232428));
+  document.querySelectorAll('#seatSeg button').forEach((b) => b.classList.toggle('on', b.dataset.seats === name2));
+}
+function applyCabinLight() {
+  if (!cabinLight) return;
+  const on = state.lightOn;
+  const lvl = state.lightLevel / 100;
+  cabinLight.color.set(state.lightColor);
+  cabinLight.intensity = on ? lvl * 2.4 : 0;
+  if (stripMat) { stripMat.emissive.set(state.lightColor); stripMat.emissiveIntensity = on ? lvl * 2.6 : 0; }
+  document.getElementById('lightOff').textContent = on ? 'On' : 'Off';
+  document.getElementById('lightOff').classList.toggle('on', on);
+}
+function setPanel(name2, open) {
+  const p = panels[name2]; if (!p) return;
+  p.target = open ? p.openAngle : 0;
+  document.querySelectorAll('.panelBtn').forEach((b) => {
+    if (b.dataset.panel === name2) b.classList.toggle('on', open);
+  });
+}
+function panelOpen(name2) { const p = panels[name2]; return p ? p.target > 0 : false; }
+
+document.querySelectorAll('.panelBtn').forEach((b) => {
+  b.addEventListener('click', () => setPanel(b.dataset.panel, !panelOpen(b.dataset.panel)));
+});
+document.querySelectorAll('#paintRow .swatch').forEach((b) => b.addEventListener('click', () => applyPaint(b.dataset.paint)));
+document.querySelectorAll('#seatSeg button').forEach((b) => b.addEventListener('click', () => applySeats(b.dataset.seats)));
+document.getElementById('lightOff').addEventListener('click', () => { state.lightOn = !state.lightOn; applyCabinLight(); });
+document.getElementById('lightColor').addEventListener('input', (e) => { state.lightColor = e.target.value; if (!state.lightOn) state.lightOn = true; applyCabinLight(); });
+document.getElementById('lightLevel').addEventListener('input', (e) => { state.lightLevel = +e.target.value; if (!state.lightOn && state.lightLevel > 0) state.lightOn = true; applyCabinLight(); });
+document.querySelectorAll('#bgSeg button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#bgSeg button').forEach((x) => x.classList.toggle('on', x === b));
+  if (b.dataset.bg === 'city') { scene.background = cityTex; viewer.style.background = '#05060a'; }
+  else { scene.background = null; viewer.style.background = ''; }
+}));
+
+// ---------- camera views ----------
+let camTween = null, lookMode = null;
+function tweenCam(toPos, toTarget, dur = 950, after) {
+  camTween = {
+    t: 0, dur, fromPos: camera.position.clone(), toPos: toPos.clone(),
+    fromTg: controls.target.clone(), toTg: toTarget.clone(), after
+  };
+  controls.enabled = false;
+}
+function enterLook(pos, lookTarget) {
+  camera.position.copy(pos);
+  camera.lookAt(lookTarget);
+  const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+  lookMode = { yaw: e.y, pitch: e.x };
+  controls.enabled = false;
+  hint.textContent = 'Drag to look around the cabin';
+}
+function exitLook() {
+  if (lookMode) { lookMode = null; controls.enabled = true; hint.textContent = 'Drag to spin · Pinch to zoom'; }
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function goView(name2, instant) {
+  state.view = name2;
+  document.querySelectorAll('#viewRow .view').forEach((b) => b.classList.toggle('on', b.dataset.view === name2));
+  exitLook();
+  const F = FRONT;
+  if (name2 === 'exterior') tweenCam(V(3.1, 1.45, F * 3.9), V(0, 0.5, 0), instant ? 1 : 950);
+  else if (name2 === 'side') tweenCam(V(DRIVER_X > 0 ? 5.5 : -5.5, 0.95, F * 0.4), V(0, 0.55, 0), instant ? 1 : 950);
+  else if (name2 === 'frunk') { setPanel('frunk', true); tweenCam(V(1.7, 0.85, F * 3.4), V(0, 0.5, F * 1.65), instant ? 1 : 950); }
+  else if (name2 === 'cargo') { setPanel('trunk', true); tweenCam(V(1.9, 1.35, -F * 3.55), V(0, 0.72, -F * 1.8), instant ? 1 : 950); }
+  else if (name2 === 'driver') {
+    const pos = V(DRIVER_X * 0.92, 1.21, 0.10);
+    tweenCam(pos, V(DRIVER_X * 0.4, 1.0, F * 0.4), instant ? 1 : 950, () => enterLook(pos, V(0, 0.94, F * 1.2)));
+  } else if (name2 === 'rear') {
+    const pos = V(0, 1.17, -F * 1.28);
+    tweenCam(pos, V(0, 0.95, 0), instant ? 1 : 950, () => enterLook(pos, V(0, 0.92, F * 1.4)));
+  }
+}
+document.querySelectorAll('#viewRow .view').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  Object.keys(panels).forEach((k) => setPanel(k, false));
+  applyPaint('red'); applySeats('white');
+  state.lightOn = false; applyCabinLight();
+  goView('exterior');
+});
+
+// look-around drag for cabin views
+let lookDrag = null;
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (lookMode) lookDrag = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!lookMode || !lookDrag) return;
+  const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
+  lookDrag = { x: e.clientX, y: e.clientY };
+  lookMode.yaw -= dx * 0.0032;
+  lookMode.pitch = THREE.MathUtils.clamp(lookMode.pitch - dy * 0.0032, -1.15, 1.15);
+  camera.quaternion.setFromEuler(new THREE.Euler(lookMode.pitch, lookMode.yaw, 0, 'YXZ'));
+});
+window.addEventListener('pointerup', () => { lookDrag = null; });
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  if (!STILL) requestAnimationFrame(animate);
+  tick(Math.min(clock.getDelta(), 0.05));
+}
+function tick(dt) {
+  Object.values(panels).forEach((p) => {
+    p.angle += (p.target - p.angle) * Math.min(1, dt * 5.2);
+    if (Math.abs(p.target - p.angle) < 0.0005) p.angle = p.target;
+    p.group.rotation.set(0, 0, 0);
+    p.group.rotation[p.axis] = p.sign * p.angle;
+  });
+  if (cargoLight && panels.trunk) {
+    const k = panels.trunk.angle / panels.trunk.openAngle;
+    cargoLight.intensity = k * 0.85;
+    cargoFixture.material.emissiveIntensity = k * 2.2;
+  }
+  if (camTween) {
+    camTween.t += dt * 1000;
+    const k = Math.min(1, camTween.t / camTween.dur);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(camTween.fromPos, camTween.toPos, e);
+    controls.target.lerpVectors(camTween.fromTg, camTween.toTg, e);
+    camera.lookAt(controls.target);
+    if (k >= 1) { const a = camTween.after; camTween = null; if (a) a(); else controls.enabled = true; }
+  } else if (!lookMode) {
+    controls.update();
+  }
+  renderer.render(scene, camera);
+}
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize(); animate();
+</script>
+</body>
+</html>
