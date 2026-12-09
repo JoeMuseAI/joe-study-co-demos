@@ -160,6 +160,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+import { RGBELoader } from 'three/addons/RGBELoader.js';
 import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
 
 const viewer = document.getElementById('viewer');
@@ -184,6 +185,20 @@ camera.position.set(3.4, 1.5, -4.2);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+window.__envLoaded = false;
+new RGBELoader().load('env.hdr', (tex) => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const envScene = new THREE.Scene();
+  const envMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(50, 32, 16),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
+  );
+  envMesh.rotation.set(0.30, 2.4, 0);
+  envScene.add(envMesh);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  window.__envLoaded = true;
+});
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -323,9 +338,9 @@ const cityTex = cityTexture();
 
 // ---------- car ----------
 const PAINTS = {
-  red:    { color: 0x8f1220, rough: 0.30 },
-  silver: { color: 0xb9bdc4, rough: 0.34 },
-  blue:   { color: 0x16265e, rough: 0.30 }
+  red:    { color: 0x8f1220, rough: 0.5 },
+  silver: { color: 0xb9bdc4, rough: 0.45 },
+  blue:   { color: 0x16265e, rough: 0.5 }
 };
 const panels = {};   // name -> {group, axis, sign, openAngle, angle, target, btn}
 let paintMats = [], seatMats = [], trimMats = [], glassMats = [];
@@ -407,8 +422,8 @@ gltfLoader.load('model3_web.glb', (gltf) => {
   // paint: clearcoat physical
   paintMats = paintMats.map((old) => {
     const p = new THREE.MeshPhysicalMaterial({
-      color: PAINTS.red.color, metalness: 0.25, roughness: PAINTS.red.rough,
-      clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.05,
+      color: PAINTS.red.color, metalness: 1.0, roughness: PAINTS.red.rough,
+      clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.0,
       side: THREE.DoubleSide,
       map: old.map || null, normalMap: old.normalMap || null
     });
@@ -453,9 +468,25 @@ gltfLoader.load('model3_web.glb', (gltf) => {
   const domeMat = new THREE.MeshStandardMaterial({
     color: 0xfff6e0, emissive: new THREE.Color(0xffeec4), emissiveIntensity: 0.4, roughness: 0.4
   });
+  // rear lamps get the same treatment: a dark red clear lens with the light
+  // units visible behind it, instead of one flat glowing red cover
+  const rearLensMat = new THREE.MeshPhysicalMaterial({
+    color: 0x7a0d12, metalness: 0.1, roughness: 0.08,
+    transparent: true, opacity: 0.55, clearcoat: 1, clearcoatRoughness: 0.05,
+    envMapIntensity: 1.6, emissive: new THREE.Color(0x5f060a), emissiveIntensity: 0.35,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  const rearUnitMat = new THREE.MeshStandardMaterial({
+    color: 0x3d0507, metalness: 0.2, roughness: 0.35,
+    emissive: new THREE.Color(0xd21f26), emissiveIntensity: 0.6
+  });
   model.traverse((o) => {
     if (!o.isMesh) return;
     if (/tembus_depan/.test(o.name)) { o.material = lensMat; o.castShadow = false; o.renderOrder = 5; }
+    else if (/tembus_(boot|belakang)|tembus red/.test(o.name)) { o.material = rearLensMat; o.castShadow = false; o.renderOrder = 5; }
+    else if (/rear_light|breake|breaklight/.test(o.name)) o.material = rearUnitMat;
+    else if (/lightrevese/.test(o.name)) o.material = drlMat;
+    else if (/light_turn/.test(o.name)) o.material = frontIndicatorMat;
     else if (/chrome_Lights_head/.test(o.name)) o.material = drlMat;
     else if (/indicator_lights|turn_indicat/.test(o.name)) o.material = frontIndicatorMat;
     else if (/interiorlights/.test(o.name)) o.material = domeMat;
