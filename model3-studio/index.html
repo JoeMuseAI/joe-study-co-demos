@@ -409,6 +409,7 @@ gltfLoader.load('model3_web.glb', (gltf) => {
     const p = new THREE.MeshPhysicalMaterial({
       color: PAINTS.red.color, metalness: 0.25, roughness: PAINTS.red.rough,
       clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.05,
+      side: THREE.DoubleSide,
       map: old.map || null, normalMap: old.normalMap || null
     });
     model.traverse((o) => { if (o.isMesh) {
@@ -431,6 +432,33 @@ gltfLoader.load('model3_web.glb', (gltf) => {
       else if (o.material === old) { o.material = gm; o.castShadow = false; o.renderOrder = 4; }
     }});
     return gm;
+  });
+
+  // headlights: the asset shares its red rear lens materials with the front lamps
+  // (tembus_red and right_rear_light), so fix the front lamp meshes one by one:
+  // clear lens over bright white LED units, amber front indicators, warm dome light
+  const lensMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdfe7ee, metalness: 0.1, roughness: 0.08,
+    transparent: true, opacity: 0.45, clearcoat: 1, clearcoatRoughness: 0.05,
+    envMapIntensity: 1.8, side: THREE.DoubleSide, depthWrite: false
+  });
+  const drlMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f8ff, metalness: 0.2, roughness: 0.25,
+    emissive: new THREE.Color(0xd8e9ff), emissiveIntensity: 0.7
+  });
+  const frontIndicatorMat = new THREE.MeshStandardMaterial({
+    color: 0xffe9c4, metalness: 0.1, roughness: 0.3,
+    emissive: new THREE.Color(0xff9a1f), emissiveIntensity: 0.35
+  });
+  const domeMat = new THREE.MeshStandardMaterial({
+    color: 0xfff6e0, emissive: new THREE.Color(0xffeec4), emissiveIntensity: 0.4, roughness: 0.4
+  });
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    if (/tembus_depan/.test(o.name)) { o.material = lensMat; o.castShadow = false; o.renderOrder = 5; }
+    else if (/chrome_Lights_head/.test(o.name)) o.material = drlMat;
+    else if (/indicator_lights|turn_indicat/.test(o.name)) o.material = frontIndicatorMat;
+    else if (/interiorlights/.test(o.name)) o.material = domeMat;
   });
 
   // touchscreen
